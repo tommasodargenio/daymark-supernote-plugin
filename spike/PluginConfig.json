@@ -1,0 +1,10 @@
+﻿{
+    "pluginID":  "y4s1fpoywlq7ai98",
+    "pluginKey":  "DaymarkSpike",
+    "iconPath":  "",
+    "desc":  "Daymark SDK spike",
+    "name":  "DaymarkSpike",
+    "versionCode":  "1",
+    "versionName":  "0.0.1",
+    "jsMainPath":  "index"
+}
