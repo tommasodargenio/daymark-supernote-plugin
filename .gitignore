@@ -24,7 +24,6 @@ DerivedData
 
 # Android/IntelliJ
 #
-build/
 .idea
 .gradle
 local.properties
@@ -79,5 +78,4 @@ docs/specs/
 docs/plans/
 
 # plugin build
-build/
 coverage/
