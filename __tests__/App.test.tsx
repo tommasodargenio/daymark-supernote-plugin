@@ -13,9 +13,9 @@ describe('App', () => {
     expect(screen.getByText('Second')).toBeTruthy();
   });
 
-  it('settings mode shows a placeholder with Close (not a blank screen)', () => {
+  it('settings mode shows the settings screen', async () => {
     act(() => setMode('settings'));
     render(<App />);
-    expect(screen.getByText('Close')).toBeTruthy();
+    expect(await screen.findByText('Daymark settings', {}, {timeout: 5000})).toBeTruthy();
   });
 });

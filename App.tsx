@@ -7,6 +7,8 @@
 import React, {useSyncExternalStore} from 'react';
 import {getLastError, getMode, subscribe} from './src/ui/appState';
 import {ErrorView} from './src/ui/ErrorView';
+import {SettingsScreen} from './src/ui/SettingsScreen';
+import {rnfsIO} from './src/settings/rnfsIO';
 
 function App(): React.JSX.Element {
   const mode = useSyncExternalStore(subscribe, getMode);
@@ -15,8 +17,7 @@ function App(): React.JSX.Element {
   if (mode === 'error') {
     return <ErrorView message={lastError ?? 'Something went wrong.'} />;
   }
-  // Settings screen arrives with F6; until then a plain notice with Close.
-  return <ErrorView message="Settings are coming in the next version." />;
+  return <SettingsScreen io={rnfsIO} />;
 }
 
 export default App;

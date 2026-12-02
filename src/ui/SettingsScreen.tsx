@@ -1,0 +1,159 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text} from 'react-native';
+import {FileIO, loadSettings, saveSettings} from '../settings/store';
+import type {Settings} from '../settings/types';
+import {Preview} from './Preview';
+import {closeView} from './ErrorView';
+import {PositionGrid} from './controls/PositionGrid';
+import {Segmented} from './controls/Segmented';
+import {Toggle} from './controls/Toggle';
+import {ui} from './theme';
+
+const systemNow = () => new Date();
+
+/** Every option, saved on each change, with a live preview. */
+export function SettingsScreen({
+  io,
+  now = systemNow,
+}: {
+  io: FileIO;
+  now?: () => Date;
+}): React.JSX.Element {
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [time, setTime] = useState(now);
+
+  useEffect(() => {
+    let live = true;
+    loadSettings(io).then(s => live && setSettings(s));
+    return () => {
+      live = false;
+    };
+  }, [io]);
+
+  // Redraw only as often as the preview can change: e-ink flashes on every repaint.
+  const perSecond = !!settings && settings.showTime && settings.seconds;
+  useEffect(() => {
+    const id = setInterval(() => setTime(now()), perSecond ? 1000 : 60000);
+    return () => clearInterval(id);
+  }, [perSecond, now]);
+
+  const update = useCallback(
+    (patch: Partial<Settings>) => {
+      setSettings(prev => {
+        const next = {...(prev as Settings), ...patch};
+        saveSettings(io, next).then(
+          () => setSaveFailed(false),
+          () => setSaveFailed(true),
+        );
+        return next;
+      });
+    },
+    [io],
+  );
+
+  if (!settings) {
+    return <Text style={[ui.label, styles.loading]}>Loading…</Text>;
+  }
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>Daymark settings</Text>
+      {saveFailed && <Text style={styles.error}>Couldn't save settings</Text>}
+
+      <PositionGrid value={settings.position} onChange={position => update({position})} />
+      <Segmented
+        label="Date order"
+        options={[
+          {value: 'DMY', label: 'Day first'},
+          {value: 'MDY', label: 'Month first'},
+        ]}
+        value={settings.dateOrder}
+        onChange={dateOrder => update({dateOrder})}
+      />
+      <Segmented
+        label="Year"
+        options={[
+          {value: 4, label: '4 digits'},
+          {value: 2, label: '2 digits'},
+        ]}
+        value={settings.yearDigits}
+        onChange={yearDigits => update({yearDigits})}
+      />
+      <Segmented
+        label="Separator"
+        options={[
+          {value: '-', label: '-'},
+          {value: '/', label: '/'},
+          {value: ' ', label: 'space'},
+        ]}
+        value={settings.separator}
+        onChange={separator => update({separator})}
+      />
+
+      <Toggle label="Time" value={settings.showTime} onChange={showTime => update({showTime})} />
+      {settings.showTime && (
+        <>
+          <Segmented
+            label="Clock"
+            options={[
+              {value: '24h', label: '24h'},
+              {value: '12h', label: '12h'},
+            ]}
+            value={settings.clock}
+            onChange={clock => update({clock})}
+          />
+          <Toggle label="Seconds" value={settings.seconds} onChange={seconds => update({seconds})} />
+          <Segmented
+            label="Time placement"
+            options={[
+              {value: 'below', label: 'Below'},
+              {value: 'right', label: 'Right'},
+            ]}
+            value={settings.timePlacement}
+            onChange={timePlacement => update({timePlacement})}
+          />
+          <Toggle
+            label="Time in heading"
+            value={settings.timeInHeading}
+            onChange={timeInHeading => update({timeInHeading})}
+          />
+        </>
+      )}
+
+      <Segmented
+        label="Heading style"
+        options={[
+          {value: 1, label: 'Black'},
+          {value: 2, label: 'Gray-white'},
+          {value: 3, label: 'Gray-black'},
+          {value: 4, label: 'Shadow'},
+        ]}
+        value={settings.headingStyle}
+        onChange={headingStyle => update({headingStyle})}
+      />
+
+      <Preview settings={settings} now={time} />
+
+      <Pressable accessibilityRole="button" style={styles.close} onPress={closeView}>
+        <Text style={ui.optionText}>Close</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {flex: 1, backgroundColor: '#fff'},
+  content: {padding: 48},
+  loading: {padding: 48},
+  title: {fontSize: 36, fontWeight: 'bold', color: '#000', marginBottom: 32},
+  error: {fontSize: 28, color: '#000', borderWidth: 3, borderColor: '#000', padding: 16, marginBottom: 28},
+  close: {
+    alignSelf: 'flex-start',
+    borderWidth: 3,
+    borderColor: '#000',
+    paddingHorizontal: 40,
+    paddingVertical: 16,
+    minHeight: 56,
+  },
+});

@@ -33,8 +33,27 @@ export async function onButtonPress(
   }
 }
 
-/** Registers the "Insert date" toolbar button (NOTE only, no UI on tap) and its listener. Never rejects. */
+/** Config button (plugin management page) opens the settings screen. Never rejects. */
+async function openSettings(): Promise<void> {
+  setMode('settings');
+  try {
+    await PluginManager.showPluginView();
+  } catch (e) {
+    console.warn('Daymark: could not open settings', e);
+  }
+}
+
+/**
+ * Registers the "Insert date" toolbar button (NOTE only, no UI on tap), the config button
+ * for settings, and their listeners. Never rejects.
+ */
 export async function registerPlugin(): Promise<void> {
+  PluginManager.registerConfigButtonListener({onClick: openSettings});
+  try {
+    await PluginManager.registerConfigButton();
+  } catch (e) {
+    console.warn('Daymark: could not register the settings button', e);
+  }
   // Listener first, so a failed button registration can't leave a registered button without one.
   PluginManager.registerButtonListener({
     onButtonPress: event => {
