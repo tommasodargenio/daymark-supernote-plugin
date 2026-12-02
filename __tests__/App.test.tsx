@@ -12,4 +12,10 @@ describe('App', () => {
     act(() => setLastError('Second'));
     expect(screen.getByText('Second')).toBeTruthy();
   });
+
+  it('settings mode shows a placeholder with Close (not a blank screen)', () => {
+    act(() => setMode('settings'));
+    render(<App />);
+    expect(screen.getByText('Close')).toBeTruthy();
+  });
 });

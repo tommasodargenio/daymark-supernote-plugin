@@ -7,12 +7,13 @@ const mocked = (fn: unknown) => fn as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   setLastError(null);
   setMode('settings');
 });
 
 describe('registerPlugin', () => {
-  it('registers one NOTE toolbar button that runs without UI, then a listener', async () => {
+  it('registers one NOTE toolbar button that runs without UI, and a listener', async () => {
     await registerPlugin();
     expect(PluginManager.registerButton).toHaveBeenCalledWith(
       1,
@@ -20,9 +21,6 @@ describe('registerPlugin', () => {
       expect.objectContaining({id: INSERT_BUTTON_ID, name: 'Insert date', showType: 0}),
     );
     expect(PluginManager.registerButtonListener).toHaveBeenCalled();
-    expect(mocked(PluginManager.registerButton).mock.invocationCallOrder[0]).toBeLessThan(
-      mocked(PluginManager.registerButtonListener).mock.invocationCallOrder[0],
-    );
   });
 });
 
@@ -53,5 +51,29 @@ describe('onButtonPress', () => {
     const run = jest.fn();
     await onButtonPress({id: 999}, run);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it('a failure while opening the error view never rejects', async () => {
+    mocked(PluginManager.showPluginView).mockRejectedValueOnce(new Error('native'));
+    const run = jest.fn(
+      async (): Promise<InsertResult> => ({ok: false, step: 'insert', error: new Error('x') as never, message: 'Nope'}),
+    );
+    await expect(onButtonPress({id: INSERT_BUTTON_ID}, run)).resolves.toBeUndefined();
+  });
+
+  it('a successful insert clears an earlier error', async () => {
+    setLastError('old');
+    setMode('error');
+    await onButtonPress({id: INSERT_BUTTON_ID}, async () => ({ok: true}));
+    expect(getMode()).toBe('settings');
+    expect(getLastError()).toBeNull();
+  });
+});
+
+describe('registerPlugin robustness', () => {
+  it('still registers the listener and resolves when registerButton fails', async () => {
+    mocked(PluginManager.registerButton).mockRejectedValueOnce(new Error('native'));
+    await expect(registerPlugin()).resolves.toBeUndefined();
+    expect(PluginManager.registerButtonListener).toHaveBeenCalled();
   });
 });

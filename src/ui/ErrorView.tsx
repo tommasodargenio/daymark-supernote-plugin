@@ -1,6 +1,14 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {PluginManager} from 'sn-plugin-lib';
+import {setLastError, setMode} from './appState';
+
+/** Leaves error mode (so the next open isn't a stale error) and closes the view. */
+export function closeView(): void {
+  setLastError(null);
+  setMode('settings');
+  PluginManager.closePluginView();
+}
 
 /** Plain e-ink friendly message screen: black on white, large type, no animation. */
 export function ErrorView({message}: {message: string}): React.JSX.Element {
@@ -11,7 +19,7 @@ export function ErrorView({message}: {message: string}): React.JSX.Element {
       <Pressable
         accessibilityRole="button"
         style={styles.button}
-        onPress={() => PluginManager.closePluginView()}>
+        onPress={closeView}>
         <Text style={styles.buttonText}>Close</Text>
       </Pressable>
     </View>
