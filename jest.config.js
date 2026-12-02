@@ -3,6 +3,7 @@ module.exports = {
   roots: ['<rootDir>/src', '<rootDir>/__tests__'],
   moduleNameMapper: {
     '^sn-plugin-lib$': '<rootDir>/__mocks__/sn-plugin-lib.ts',
+    '^react-native-fs$': '<rootDir>/__mocks__/react-native-fs.ts',
   },
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/index.ts'],
   coverageThreshold: {
