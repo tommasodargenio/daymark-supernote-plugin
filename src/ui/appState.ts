@@ -2,7 +2,8 @@
  * Tiny shared state between the button handler (no UI) and the plugin view.
  * Both run in the same JS runtime (spike Q9), so a module-level store is enough.
  */
-export type Mode = 'error' | 'settings';
+/** 'closed' renders nothing, so no screen (or its timers) lives behind a closed view. */
+export type Mode = 'error' | 'settings' | 'closed';
 
 let lastError: string | null = null;
 let mode: Mode = 'settings';

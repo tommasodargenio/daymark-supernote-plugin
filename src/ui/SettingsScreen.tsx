@@ -33,9 +33,23 @@ export function SettingsScreen({
 
   // Redraw only as often as the preview can change: e-ink flashes on every repaint.
   const perSecond = !!settings && settings.showTime && settings.seconds;
+  // Minute mode ticks on the minute, so the preview never shows a stale minute.
   useEffect(() => {
-    const id = setInterval(() => setTime(now()), perSecond ? 1000 : 60000);
-    return () => clearInterval(id);
+    const tick = () => setTime(now());
+    tick();
+    if (perSecond) {
+      const id = setInterval(tick, 1000);
+      return () => clearInterval(id);
+    }
+    let id: ReturnType<typeof setInterval> | undefined;
+    const t = setTimeout(() => {
+      tick();
+      id = setInterval(tick, 60000);
+    }, 60000 - (now().getTime() % 60000));
+    return () => {
+      clearTimeout(t);
+      clearInterval(id);
+    };
   }, [perSecond, now]);
 
   const update = useCallback(

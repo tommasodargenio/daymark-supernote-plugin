@@ -18,4 +18,10 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByText('Daymark settings', {}, {timeout: 5000})).toBeTruthy();
   });
+
+  it('closed mode renders nothing, so the settings screen and its timer go away', () => {
+    act(() => setMode('closed'));
+    render(<App />);
+    expect(screen.toJSON()).toBeNull();
+  });
 });

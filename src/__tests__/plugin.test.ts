@@ -39,6 +39,21 @@ describe('registerPlugin', () => {
     expect(PluginManager.registerButton).toHaveBeenCalled();
   });
 
+  it('the insert button is registered even if the config button listener throws', async () => {
+    mocked(PluginManager.registerConfigButtonListener).mockImplementationOnce(() => {
+      throw new Error('old firmware');
+    });
+    await expect(registerPlugin()).resolves.toBeUndefined();
+    expect(PluginManager.registerButton).toHaveBeenCalled();
+  });
+
+  it('the insert button does not wait for the config button', async () => {
+    mocked(PluginManager.registerConfigButton).mockReturnValueOnce(new Promise(() => undefined));
+    registerPlugin();
+    await Promise.resolve();
+    expect(PluginManager.registerButton).toHaveBeenCalled();
+  });
+
   it('a failing showPluginView on config tap never rejects', async () => {
     await registerPlugin();
     mocked(PluginManager.showPluginView).mockRejectedValueOnce(new Error('no'));
@@ -88,7 +103,7 @@ describe('onButtonPress', () => {
     setLastError('old');
     setMode('error');
     await onButtonPress({id: INSERT_BUTTON_ID}, async () => ({ok: true}));
-    expect(getMode()).toBe('settings');
+    expect(getMode()).toBe('closed');
     expect(getLastError()).toBeNull();
   });
 });

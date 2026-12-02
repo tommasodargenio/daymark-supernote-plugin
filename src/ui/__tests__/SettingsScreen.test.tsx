@@ -163,6 +163,28 @@ describe('SettingsScreen', () => {
       expect(screen.getByText(/^09:05:\d\d$/).props.children).not.toBe(before);
     });
 
+    it('turning Seconds on shows the current time straight away', async () => {
+      let t = new Date(2026, 11, 2, 9, 5, 7).getTime();
+      const clock = () => new Date(t);
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);
+      t += 40000;
+      await act(async () => {
+        fireEvent.press(screen.getByRole('switch', {name: 'Seconds'}));
+      });
+      expect(screen.getByText('09:05:47')).toBeTruthy();
+    });
+
+    it('with seconds off, the minute changes on the minute', async () => {
+      let t = new Date(2026, 11, 2, 9, 5, 58).getTime();
+      const clock = () => new Date(t);
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);
+      t += 2000;
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      expect(screen.getByText('09:06')).toBeTruthy();
+    });
+
     it('with seconds off, does not redraw every second', async () => {
       const clock = jest.fn(now);
       await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);

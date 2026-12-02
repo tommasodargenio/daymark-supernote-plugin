@@ -22,7 +22,7 @@ export async function onButtonPress(
     const result = await run();
     if (result.ok) {
       setLastError(null);
-      setMode('settings');
+      setMode('closed');
       return;
     }
     setLastError(result.message);
@@ -48,12 +48,7 @@ async function openSettings(): Promise<void> {
  * for settings, and their listeners. Never rejects.
  */
 export async function registerPlugin(): Promise<void> {
-  PluginManager.registerConfigButtonListener({onClick: openSettings});
-  try {
-    await PluginManager.registerConfigButton();
-  } catch (e) {
-    console.warn('Daymark: could not register the settings button', e);
-  }
+  // Insert button first: settings must never hold it up or take it down.
   // Listener first, so a failed button registration can't leave a registered button without one.
   PluginManager.registerButtonListener({
     onButtonPress: event => {
@@ -69,5 +64,11 @@ export async function registerPlugin(): Promise<void> {
     });
   } catch (e) {
     console.warn('Daymark: could not register the toolbar button', e);
+  }
+  try {
+    PluginManager.registerConfigButtonListener({onClick: openSettings});
+    await PluginManager.registerConfigButton();
+  } catch (e) {
+    console.warn('Daymark: could not register the settings button', e);
   }
 }
