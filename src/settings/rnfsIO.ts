@@ -17,7 +17,11 @@ export const rnfsIO: FileIO = {
   async rename(from, to) {
     try {
       await RNFS.moveFile(from, to);
-    } catch {
+    } catch (e) {
+      // Never drop the current file unless the replacement is really there.
+      if (!(await RNFS.exists(from))) {
+        throw e;
+      }
       // Some file systems refuse to move over an existing file.
       if (await RNFS.exists(to)) {
         await RNFS.unlink(to);

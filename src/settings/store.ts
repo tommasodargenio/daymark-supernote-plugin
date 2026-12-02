@@ -36,8 +36,20 @@ export async function loadSettings(io: FileIO): Promise<Settings> {
   }
 }
 
-/** Writes a temp file then renames it, so a failed write keeps the old settings. */
-export async function saveSettings(io: FileIO, s: Settings): Promise<void> {
+/** Saves run one after another: they share the temp file, so overlapping saves could clobber it. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Writes a temp file then renames it, so a failed write keeps the old settings.
+ * Calls are serialized; the last call's settings end up on disk.
+ */
+export function saveSettings(io: FileIO, s: Settings): Promise<void> {
+  const run = queue.then(() => writeSettings(io, s));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+async function writeSettings(io: FileIO, s: Settings): Promise<void> {
   let dir: string | null;
   try {
     dir = await io.dir();

@@ -105,4 +105,36 @@ describe('saveSettings', () => {
     (io.rename as jest.Mock).mockRejectedValueOnce(new Error('EBUSY'));
     await expect(saveSettings(io, DEFAULT_SETTINGS)).rejects.toBeInstanceOf(SettingsSaveError);
   });
+
+  it('overlapping saves run one at a time; the last one wins and none fail', async () => {
+    const {io, files} = memIO();
+    // Model the real file system: writes take time, rename needs its source.
+    // The first write is slow, the second fast, so unserialized saves interleave.
+    const delays = [20, 1];
+    (io.write as jest.Mock).mockImplementation(async (p: string, d: string) => {
+      await new Promise(res => setTimeout(res, delays.shift() ?? 1));
+      files.set(p, d);
+    });
+    (io.rename as jest.Mock).mockImplementation(async (from: string, to: string) => {
+      if (!files.has(from)) {
+        throw new Error('ENOENT');
+      }
+      files.set(to, files.get(from)!);
+      files.delete(from);
+    });
+    const first = saveSettings(io, {...DEFAULT_SETTINGS, position: 'TR'});
+    const second = saveSettings(io, {...DEFAULT_SETTINGS, position: 'BL'});
+    await expect(Promise.all([first, second])).resolves.toBeDefined();
+    expect(await loadSettings(io)).toEqual({...DEFAULT_SETTINGS, position: 'BL'});
+  });
+
+  it('a failed save does not block the next one', async () => {
+    const {io} = memIO();
+    (io.write as jest.Mock).mockRejectedValueOnce(new Error('ENOSPC'));
+    const failed = saveSettings(io, DEFAULT_SETTINGS);
+    const next = saveSettings(io, {...DEFAULT_SETTINGS, position: 'C'});
+    await expect(failed).rejects.toBeInstanceOf(SettingsSaveError);
+    await expect(next).resolves.toBeUndefined();
+    expect(await loadSettings(io)).toEqual({...DEFAULT_SETTINGS, position: 'C'});
+  });
 });
