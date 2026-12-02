@@ -1,0 +1,10 @@
+{
+  "pluginID": "ci1gh24onk670i7z",
+  "pluginKey": "daymark",
+  "iconPath": "",
+  "desc": "Insert today's date as a heading in one tap.",
+  "name": "Daymark",
+  "versionCode": "1",
+  "versionName": "0.1.0",
+  "jsMainPath": "index"
+}
