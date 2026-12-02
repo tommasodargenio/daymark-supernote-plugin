@@ -1,5 +1,5 @@
 {
-  "name": "daymark",
+  "name": "Daymark",
   "version": "0.1.0",
   "description": "Insert today's date as a heading in one tap.",
   "license": "MIT",
@@ -27,7 +27,7 @@
     "@react-native/eslint-config": "0.79.2",
     "@react-native/metro-config": "0.79.2",
     "@react-native/typescript-config": "0.79.2",
-    "@testing-library/react-native": "^14.1.1",
+    "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.13",
     "@types/react": "^19.0.0",
     "@types/react-test-renderer": "^19.0.0",
