@@ -1,0 +1,136 @@
+import {measureText} from '../measure';
+import {FONT_SIZE, GAP, LASSO_PAD, planBoxes} from '../planBoxes';
+import {DEFAULT_SETTINGS, Position, Settings} from '../../settings/types';
+import type {Rect} from '../../sdk/noteSdk';
+
+const page = {width: 1920, height: 2560};
+const DATE = '02-12-2026';
+const TIME = '09:05';
+const dateOnly = {date: DATE, time: null};
+const withTime = {date: DATE, time: TIME};
+
+const w = (t: string) => measureText(t, FONT_SIZE).width;
+const h = (t: string) => measureText(t, FONT_SIZE).height;
+const r = Math.round;
+
+const twoBoxes = (over: Partial<Settings>): Settings => ({
+  ...DEFAULT_SETTINGS,
+  showTime: true,
+  timeInHeading: false,
+  ...over,
+});
+
+const union = (rects: Rect[]): Rect => ({
+  left: Math.min(...rects.map(x => x.left)),
+  top: Math.min(...rects.map(x => x.top)),
+  right: Math.max(...rects.map(x => x.right)),
+  bottom: Math.max(...rects.map(x => x.bottom)),
+});
+
+const pad = (x: Rect): Rect => ({
+  left: x.left - LASSO_PAD,
+  top: x.top - LASSO_PAD,
+  right: x.right + LASSO_PAD,
+  bottom: x.bottom + LASSO_PAD,
+});
+
+describe('planBoxes — composition', () => {
+  it('date only (defaults, TL): one box at the 5% margins, measured size', () => {
+    const plan = planBoxes(dateOnly, DEFAULT_SETTINGS, page);
+    expect(plan.boxes).toEqual([
+      {text: DATE, fontSize: 36, rect: {left: 96, top: 128, right: r(96 + w(DATE)), bottom: r(128 + h(DATE))}},
+    ]);
+    expect(plan.headingRect).toEqual(pad(plan.boxes[0].rect));
+    expect(plan.selectRect).toEqual(pad(plan.boxes[0].rect));
+  });
+
+  it('time in heading, right: one box "date time"', () => {
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'right'}, page);
+    expect(plan.boxes.map(b => b.text)).toEqual([`${DATE} ${TIME}`]);
+  });
+
+  it('time in heading, below: one two-line box with two-line height', () => {
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'below'}, page);
+    expect(plan.boxes.map(b => b.text)).toEqual([`${DATE}\n${TIME}`]);
+    const {rect} = plan.boxes[0];
+    expect(rect.bottom - rect.top).toBe(r(128 + h(`${DATE}\n${TIME}`)) - 128);
+  });
+
+  it('time not in heading, right: time box GAP right of date; heading = date only; select = both', () => {
+    const plan = planBoxes(withTime, twoBoxes({timePlacement: 'right'}), page);
+    const [date, time] = plan.boxes;
+    expect([date.text, time.text]).toEqual([DATE, TIME]);
+    expect(time.rect.left).toBe(date.rect.right + GAP);
+    expect(time.rect.top).toBe(date.rect.top);
+    expect(plan.headingRect).toEqual(pad(date.rect));
+    expect(plan.selectRect).toEqual(pad(union([date.rect, time.rect])));
+  });
+
+  it('time not in heading, below: time box GAP under the date', () => {
+    const plan = planBoxes(withTime, twoBoxes({timePlacement: 'below'}), page);
+    const [date, time] = plan.boxes;
+    expect(time.rect.top).toBe(date.rect.bottom + GAP);
+    expect(time.rect.left).toBe(date.rect.left);
+  });
+});
+
+describe('planBoxes — position of the whole group', () => {
+  const groupW = w(DATE) + GAP + w(TIME);
+  const groupH = h(DATE);
+  const mx = 96;
+  const my = 128;
+  const cx = (1920 - groupW) / 2;
+  const cy = (2560 - groupH) / 2;
+  const rx = 1920 - mx - groupW;
+  const by = 2560 - my - groupH;
+
+  it.each<[Position, number, number]>([
+    ['TL', mx, my],
+    ['TC', cx, my],
+    ['TR', rx, my],
+    ['ML', mx, cy],
+    ['C', cx, cy],
+    ['MR', rx, cy],
+    ['BL', mx, by],
+    ['BC', cx, by],
+    ['BR', rx, by],
+    ['DRAG', cx, cy],
+  ])('%s anchors the group at (%d, %d)', (position, x, y) => {
+    const plan = planBoxes(withTime, twoBoxes({timePlacement: 'right', position}), page);
+    const group = union(plan.boxes.map(b => b.rect));
+    expect(group.left).toBe(r(x));
+    expect(group.top).toBe(r(y));
+  });
+
+  it('BR: the group (not the date box) ends at page − margin', () => {
+    const plan = planBoxes(withTime, twoBoxes({timePlacement: 'right', position: 'BR'}), page);
+    const group = union(plan.boxes.map(b => b.rect));
+    expect(Math.abs(group.right - (1920 - mx))).toBeLessThanOrEqual(1);
+    expect(Math.abs(group.bottom - (2560 - my))).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('planBoxes — page sizes', () => {
+  it('scales margins with page size (A6X 1404×1872)', () => {
+    const plan = planBoxes(dateOnly, DEFAULT_SETTINGS, {width: 1404, height: 1872});
+    expect(plan.boxes[0].rect.left).toBe(70);
+    expect(plan.boxes[0].rect.top).toBe(94);
+  });
+
+  it('group larger than the page: never negative, lasso rects stay inside the page', () => {
+    const tiny = {width: 200, height: 100};
+    for (const position of ['TL', 'C', 'BR'] as Position[]) {
+      const plan = planBoxes(withTime, twoBoxes({timePlacement: 'below', position}), tiny);
+      for (const b of plan.boxes) {
+        expect(b.rect.left).toBeGreaterThanOrEqual(0);
+        expect(b.rect.top).toBeGreaterThanOrEqual(0);
+      }
+      for (const x of [plan.headingRect, plan.selectRect]) {
+        expect(x.left).toBeGreaterThanOrEqual(0);
+        expect(x.top).toBeGreaterThanOrEqual(0);
+        expect(x.right).toBeLessThanOrEqual(tiny.width);
+        expect(x.bottom).toBeLessThanOrEqual(tiny.height);
+      }
+    }
+  });
+});
