@@ -1,71 +1,44 @@
-/**
- * Simple Plugin
- *
- * @format
- */
+import React, {useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {PluginManager} from 'sn-plugin-lib';
+import {log, runStorageCheck} from './checks';
 
-import React from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-  Pressable,
-} from 'react-native';
-import { PluginManager } from 'sn-plugin-lib';
+function Btn({label, onPress}: {label: string; onPress: () => void}) {
+  return (
+    <Pressable style={styles.btn} onPress={onPress}>
+      <Text style={styles.btnText}>{label}</Text>
+    </Pressable>
+  );
+}
 
-/**
- * Plugin View
- * Displays Hello World text in the center of the screen
- */
 function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  const handleClose = () => {
-    PluginManager.closePluginView();
-  };
+  const [, setTick] = useState(0);
+  const refresh = () => setTick(t => t + 1);
 
   return (
     <View style={styles.container}>
-      <Pressable style={styles.closeButton} onPress={handleClose}>
-        <Text style={[styles.closeText, {color: isDarkMode ? '#ffffff' : '#000000'}]}>✕</Text>
-      </Pressable>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={isDarkMode ? '#000000' : '#ffffff'}
-      />
-      <Text style={[styles.helloText, {color: isDarkMode ? '#ffffff' : '#000000'}]}>
-        Hello World
-      </Text>
+      <View style={styles.row}>
+        <Btn label="Refresh" onPress={refresh} />
+        <Btn label="Storage test" onPress={() => runStorageCheck().then(refresh)} />
+        <Btn label="Clear" onPress={() => { log.length = 0; refresh(); }} />
+        <Btn label="Close" onPress={() => PluginManager.closePluginView()} />
+      </View>
+      <ScrollView style={styles.log}>
+        {log.map((line, i) => (
+          <Text key={i} style={styles.line}>{line}</Text>
+        ))}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  closeText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  helloText: {
-    fontSize: 24,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
+  container: {flex: 1, backgroundColor: '#fff', padding: 24},
+  row: {flexDirection: 'row', flexWrap: 'wrap', marginBottom: 16},
+  btn: {borderWidth: 2, borderColor: '#000', paddingHorizontal: 20, paddingVertical: 12, marginRight: 12, marginBottom: 8},
+  btnText: {fontSize: 28, color: '#000'},
+  log: {flex: 1},
+  line: {fontSize: 20, color: '#000', marginBottom: 6},
 });
 
 export default App;
