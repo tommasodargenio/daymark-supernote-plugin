@@ -5,37 +5,38 @@
 import {AppRegistry, Image} from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
-
-import { PluginManager } from 'sn-plugin-lib';
+import {PluginManager} from 'sn-plugin-lib';
+import {log, runNoteChecks} from './checks';
 
 AppRegistry.registerComponent(appName, () => App);
 
 PluginManager.init();
 
-PluginManager.registerButton(1, ['NOTE', 'DOC'], {
-  id: 100,
-  name: 'Side Button',
-  icon: Image.resolveAssetSource(
-    require('./assets/icon.png'),
-  ).uri,
-  showType: 1,
+const icon = Image.resolveAssetSource(require('./assets/icon.png')).uri;
+
+PluginManager.registerButton(1, ['NOTE'], {
+  id: 1,
+  name: 'Spike',
+  icon,
+  showType: 0,
 });
 
-PluginManager.registerButton(2, ['NOTE', 'DOC'], {
-  id: 200,
-  name: 'Lasso Button',
-  icon: Image.resolveAssetSource(
-    require('./assets/icon.png'),
-  ).uri,
-  editDataTypes: [0, 1, 2, 3, 4],
-  showType: 1,
+PluginManager.registerButtonListener({
+  onButtonPress(event) {
+    log.push(`button ${JSON.stringify(event)}`);
+    if (event.id === 1) {
+      runNoteChecks();
+    }
+  },
 });
 
-PluginManager.registerButton(3, ['NOTE', 'DOC'], {
-  id: 300,
-  name: 'Selection Button',
-  icon: Image.resolveAssetSource(
-    require('./assets/icon.png'),
-  ).uri,
-  showType: 1,
+// Q9: config button opens the view
+PluginManager.registerConfigButton().then(ok => {
+  log.push(`Q9 registerConfigButton -> ${ok}`);
+  PluginManager.registerConfigButtonListener({
+    onClick() {
+      log.push('Q9 config onClick');
+      PluginManager.showPluginView().then(r => log.push(`Q9 showPluginView -> ${r}`));
+    },
+  });
 });
