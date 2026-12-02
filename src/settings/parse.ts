@@ -1,0 +1,33 @@
+import {DEFAULT_SETTINGS, Settings} from './types';
+
+type Field = Exclude<keyof Settings, 'version'>;
+
+/** Allowed values per field; anything else falls back to the default for that field. */
+const ALLOWED: {[K in Field]: readonly Settings[K][]} = {
+  position: ['TL', 'TC', 'TR', 'ML', 'C', 'MR', 'BL', 'BC', 'BR', 'DRAG'],
+  dateOrder: ['DMY', 'MDY'],
+  yearDigits: [2, 4],
+  separator: ['-', '/', ' '],
+  showTime: [true, false],
+  clock: ['24h', '12h'],
+  seconds: [true, false],
+  timePlacement: ['below', 'right'],
+  timeInHeading: [true, false],
+  headingStyle: [1, 2, 3, 4],
+};
+
+/** Validates untrusted JSON field by field. Never throws. */
+export function parseSettings(raw: unknown): Settings {
+  const src =
+    raw !== null && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : {};
+  const out: Settings = {...DEFAULT_SETTINGS};
+  for (const key of Object.keys(ALLOWED) as Field[]) {
+    const value = src[key];
+    if ((ALLOWED[key] as readonly unknown[]).includes(value)) {
+      (out as unknown as Record<string, unknown>)[key] = value;
+    }
+  }
+  return out;
+}
