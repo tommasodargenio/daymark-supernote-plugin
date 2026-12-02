@@ -31,7 +31,7 @@ export function Preview({settings, now}: {settings: Settings; now: Date}): React
       <Text style={styles.label}>Preview</Text>
       <View
         testID="preview-sample"
-        style={[styles.sample, {flexDirection: settings.timePlacement === 'right' ? 'row' : 'column'}]}>
+        style={[styles.sample, settings.timePlacement === 'right' ? styles.row : styles.column]}>
         {plan.boxes.map((b, i) => {
           const heading = i === 0;
           const boxStyle: ViewStyle = heading ? {...styles.box, ...headingBox} : {...styles.box, backgroundColor: '#fff'};
@@ -71,6 +71,8 @@ const styles = StyleSheet.create({
   wrap: {marginBottom: 28},
   label: {fontSize: 28, color: '#000', marginBottom: 10},
   sample: {alignItems: 'flex-start', marginBottom: 20},
+  row: {flexDirection: 'row'},
+  column: {flexDirection: 'column'},
   box: {paddingHorizontal: 16, paddingVertical: 8, marginRight: 12, marginBottom: 12},
   text: {fontSize: 36},
   page: {borderWidth: 3, borderColor: '#000', backgroundColor: '#fff'},
