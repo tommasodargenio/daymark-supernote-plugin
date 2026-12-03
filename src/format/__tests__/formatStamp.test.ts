@@ -90,12 +90,12 @@ describe('formatTime', () => {
 
 describe('formatStamp', () => {
   it('returns no time when time is off (defaults)', () => {
-    expect(formatStamp(d, DEFAULT_SETTINGS)).toEqual({date: '2-12-2026', time: null});
+    expect(formatStamp(d, DEFAULT_SETTINGS)).toEqual({date: '2-Dec-2026', time: null});
   });
 
   it('returns date and time when time is on', () => {
     expect(formatStamp(d, {...DEFAULT_SETTINGS, showTime: true})).toEqual({
-      date: '2-12-2026',
+      date: '2-Dec-2026',
       time: '9:05',
     });
   });

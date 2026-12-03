@@ -34,5 +34,10 @@ export function parseSettings(raw: unknown): Settings {
   if (!(ALLOWED.heading as readonly unknown[]).includes(src.heading)) {
     out.heading = src.timeInHeading === true ? 'both' : 'date';
   }
+  // Files from before 'month' existed always showed numbers: keep that, the short-name default is for new installs.
+  const savedFile = src === raw;
+  if (savedFile && !(ALLOWED.month as readonly unknown[]).includes(src.month)) {
+    out.month = 'number';
+  }
   return out;
 }

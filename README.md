@@ -38,12 +38,12 @@ Sideloaded packages skip Supernote's review: only install files from a source yo
 | Position | 9-point grid (corners, edges, centre) or "Let me drag" (centre, then move it) | top left |
 | Order | day first (2-12-2026) · month first (12-2-2026) | day first |
 | Year | 2026 · 26 | 2026 |
-| Month | number (12) · short (Dec) · long (December) | number |
+| Month | number (12) · short (Dec) · long (December) | short |
 | Separator | `-` · `/` · space | `-` |
 | Time | on · off | off |
 | Clock | 24h (9:05) · 12h (9:05 AM) | 24h |
 | Seconds | on · off | off |
-| Placement | time below or right of the date | below |
+| Placement | time below or right of the date | right |
 | Heading on | none · date · time · both (one box with date and time) | date |
 | Style | black · gray-white · gray-black · shadow | gray-white |
 
