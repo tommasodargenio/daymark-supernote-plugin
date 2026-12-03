@@ -45,7 +45,7 @@ describe('SettingsScreen', () => {
   it('a corrupt settings file shows the defaults', async () => {
     await open(memoryIO('{not json'));
     expect(screen.getByTestId('cell-TL').props.accessibilityState).toEqual({selected: true});
-    expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026');
   });
 
   it('changing the separator saves it and updates the preview', async () => {
@@ -55,7 +55,7 @@ describe('SettingsScreen', () => {
       fireEvent.press(screen.getByRole('button', {name: '/'}));
     });
     expect(saved(io).separator).toBe('/');
-    expect(screen.getByTestId('preview-text').props.children).toBe('2/12/2026');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2/Dec/2026');
   });
 
   it('time options appear only when Time is on', async () => {

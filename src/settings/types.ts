@@ -28,11 +28,11 @@ export const DEFAULT_SETTINGS: Settings = {
   dateOrder: 'DMY',
   yearDigits: 4,
   separator: '-',
-  month: 'number',
+  month: 'short',
   showTime: false,
   clock: '24h',
   seconds: false,
-  timePlacement: 'below',
+  timePlacement: 'right',
   heading: 'date',
   headingStyle: 2,
 };

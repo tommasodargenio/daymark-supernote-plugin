@@ -57,7 +57,7 @@ describe('loadSettings', () => {
 
   it('invalid fields fall back per field', async () => {
     const {io} = memIO({[FILE]: JSON.stringify({position: 'BC', clock: 'sundial'})});
-    expect(await loadSettings(io)).toEqual({...DEFAULT_SETTINGS, position: 'BC'});
+    expect(await loadSettings(io)).toEqual({...DEFAULT_SETTINGS, position: 'BC', month: 'number'});
   });
 });
 

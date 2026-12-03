@@ -39,12 +39,16 @@ describe('parseSettings', () => {
   });
 
   it('wrong types or unknown values fall back per field', () => {
-    expect(parseSettings({yearDigits: '4', headingStyle: 9, separator: '.'})).toEqual(DEFAULT_SETTINGS);
+    // A saved file without a valid month keeps the number month it always showed.
+    expect(parseSettings({yearDigits: '4', headingStyle: 9, separator: '.'})).toEqual({
+      ...DEFAULT_SETTINGS,
+      month: 'number',
+    });
   });
 
   it('drops unknown keys and fills missing ones', () => {
     const out = parseSettings({position: 'MR', extra: 1});
-    expect(out).toEqual({...DEFAULT_SETTINGS, position: 'MR'});
+    expect(out).toEqual({...DEFAULT_SETTINGS, position: 'MR', month: 'number'});
     expect(out).not.toHaveProperty('extra');
   });
 
@@ -56,8 +60,13 @@ describe('parseSettings', () => {
     expect(parseSettings({version: 7}).version).toBe(1);
   });
 
-  it('month: missing (older files) → number', () => {
+  it('month: missing (older files) → number, so existing users see no change', () => {
     expect(parseSettings({}).month).toBe('number');
+    expect(parseSettings({position: 'BR', showTime: true}).month).toBe('number');
+  });
+
+  it('month: no file at all → the new default, short', () => {
+    expect(parseSettings(undefined).month).toBe('short');
   });
 
   it('month: keeps short/long, rejects anything else', () => {

@@ -11,7 +11,7 @@ const bg = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style
 describe('Preview', () => {
   it('defaults: one heading box with the date', () => {
     render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
-    expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026');
     expect(screen.getByTestId('preview-box-0')).toBeTruthy();
     expect(screen.queryByTestId('preview-box-1')).toBeNull();
   });
@@ -31,12 +31,12 @@ describe('Preview', () => {
   it('time in the heading, below: one box with two lines', () => {
     render(<Preview settings={s({showTime: true, heading: 'both', timePlacement: 'below'})} now={now} />);
     expect(screen.queryByTestId('preview-box-1')).toBeNull();
-    expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026\n9:05');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026\n9:05');
   });
 
   it('time in the heading, right: one line', () => {
     render(<Preview settings={s({showTime: true, heading: 'both', timePlacement: 'right'})} now={now} />);
-    expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026 9:05');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026 9:05');
   });
 
   it('separate time box sits right of the date when placed right', () => {
