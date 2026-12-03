@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     borderWidth: 3,
     borderColor: '#000',
-    padding: 16,
+    padding: 12,
     marginBottom: 10,
   },
   error: {

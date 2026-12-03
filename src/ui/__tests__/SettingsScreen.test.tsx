@@ -249,6 +249,9 @@ describe('SettingsScreen', () => {
       expect(StyleSheet.flatten(screen.getByTestId('position-side').props.style).alignItems).toBe('center');
       expect(StyleSheet.flatten(screen.getByTestId('preview-frame').props.style)).toMatchObject({flex: 1, minWidth: 0});
       expect(screen.getAllByText('Position')).toHaveLength(1);
+      // Let me drag already ends with its own gap: no second one before the preview.
+      expect(StyleSheet.flatten(screen.getByTestId('position-grid').props.style).marginRight).toBe(0);
+      expect(StyleSheet.flatten(screen.getByTestId('preview-frame').props.style).padding).toBeLessThanOrEqual(12);
     });
 
     it('a long date and time wrap inside the preview, never past it', async () => {

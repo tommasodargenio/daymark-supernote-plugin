@@ -20,7 +20,7 @@ export function PositionGrid(props: {
   const drag = props.value === 'DRAG';
   const showTitle = props.showTitle ?? true;
   return (
-    <View style={ui.row}>
+    <View testID="position-grid" style={[ui.row, !showTitle && styles.inline]}>
       {showTitle && <Text style={[ui.label, styles.title]}>Position</Text>}
       <View testID="position-side" style={styles.side}>
         <View style={styles.page}>
@@ -57,7 +57,8 @@ export function PositionGrid(props: {
 const styles = StyleSheet.create({
   title: {fontWeight: 'bold'},
   side: {flexDirection: 'row', alignItems: 'center'},
-  page: {borderWidth: 3, borderColor: '#000', padding: 4, marginRight: 40},
+  page: {borderWidth: 3, borderColor: '#000', padding: 4, marginRight: 24},
+  inline: {marginRight: 0},
   gridRow: {flexDirection: 'row'},
   cell: {
     width: 56,

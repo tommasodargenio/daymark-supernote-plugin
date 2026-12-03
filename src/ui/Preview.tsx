@@ -74,10 +74,10 @@ const styles = StyleSheet.create({
   row: {flexDirection: 'row', flexWrap: 'wrap'},
   column: {flexDirection: 'column'},
   box: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    marginRight: 12,
+    marginRight: 10,
     marginBottom: 12,
   },
-  text: {fontSize: 30},
+  text: {fontSize: 26},
 });

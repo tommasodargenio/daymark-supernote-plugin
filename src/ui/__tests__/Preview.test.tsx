@@ -68,7 +68,14 @@ describe('Preview', () => {
 
   it('preview text is compact (smaller than the inserted 36)', () => {
     render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
-    expect(StyleSheet.flatten(screen.getByTestId('preview-text').props.style).fontSize).toBeLessThanOrEqual(30);
+    expect(StyleSheet.flatten(screen.getByTestId('preview-text').props.style).fontSize).toBeLessThanOrEqual(26);
+  });
+
+  it('boxes stay tight so seconds and the shadow style fit on one line', () => {
+    render(<Preview settings={s({showTime: true, seconds: true, headingStyle: 4})} now={now} />);
+    const box = StyleSheet.flatten(screen.getByTestId('preview-box-0').props.style);
+    expect(box.paddingHorizontal).toBeLessThanOrEqual(10);
+    expect(box.marginRight).toBeLessThanOrEqual(10);
   });
 
   it('has no page map', () => {
