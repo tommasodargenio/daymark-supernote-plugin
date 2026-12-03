@@ -138,9 +138,30 @@ describe('SettingsScreen', () => {
     });
   });
 
+  it('month as a name saves it and shows it in the preview', async () => {
+    const io = memoryIO();
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'Dec'}));
+    });
+    expect(saved(io).month).toBe('short');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'December'}));
+    });
+    expect(saved(io).month).toBe('long');
+  });
+
+  it('month buttons stay distinct in May (short and long names are equal)', async () => {
+    await open(memoryIO(), () => new Date(2026, 4, 9));
+    for (const name of ['12', 'Dec', 'December']) {
+      expect(screen.getAllByRole('button', {name})).toHaveLength(1);
+    }
+  });
+
   it('fits the date options on one row', async () => {
     await open(memoryIO());
-    for (const label of ['Order', 'Year', 'Separator']) {
+    for (const label of ['Order', 'Year', 'Month', 'Separator']) {
       expect(screen.getByTestId('option-row-Date')).toContainElement(screen.getByText(label));
     }
   });

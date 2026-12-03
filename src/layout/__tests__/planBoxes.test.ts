@@ -1,3 +1,4 @@
+import {formatStamp} from '../../format/formatStamp';
 import {measureText} from '../measure';
 import {FONT_SIZE, GAP, LASSO_PAD, planBoxes} from '../planBoxes';
 import {DEFAULT_SETTINGS, Position, Settings} from '../../settings/types';
@@ -130,6 +131,19 @@ describe('planBoxes — page sizes', () => {
         expect(x.top).toBeGreaterThanOrEqual(0);
         expect(x.right).toBeLessThanOrEqual(tiny.width);
         expect(x.bottom).toBeLessThanOrEqual(tiny.height);
+      }
+    }
+  });
+
+  it('a long month name with the time on the right stays on the page at TR and BR', () => {
+    const s = {...DEFAULT_SETTINGS, month: 'long' as const, showTime: true, clock: '12h' as const,
+      seconds: true, timePlacement: 'right' as const};
+    const stamp = formatStamp(new Date(2026, 8, 30, 12, 59, 59), s);
+    for (const position of ['TR', 'BR'] as const) {
+      const plan = planBoxes(stamp, {...s, position}, page);
+      for (const b of plan.boxes) {
+        expect(b.rect.right).toBeLessThanOrEqual(page.width);
+        expect(b.rect.bottom).toBeLessThanOrEqual(page.height);
       }
     }
   });
