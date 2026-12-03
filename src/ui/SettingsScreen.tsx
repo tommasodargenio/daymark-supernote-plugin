@@ -7,6 +7,7 @@ import {closeView} from './ErrorView';
 import {PositionGrid} from './controls/PositionGrid';
 import {Segmented} from './controls/Segmented';
 import {Toggle} from './controls/Toggle';
+import {OptionRow} from './controls/OptionRow';
 import {ui} from './theme';
 
 const systemNow = () => new Date();
@@ -75,81 +76,105 @@ export function SettingsScreen({
       <Text style={styles.title}>Daymark settings</Text>
       {saveFailed && <Text style={styles.error}>Couldn't save settings</Text>}
 
-      <PositionGrid value={settings.position} onChange={position => update({position})} />
-      <Segmented
-        label="Date order"
-        options={[
-          {value: 'DMY', label: 'Day first'},
-          {value: 'MDY', label: 'Month first'},
-        ]}
-        value={settings.dateOrder}
-        onChange={dateOrder => update({dateOrder})}
-      />
-      <Segmented
-        label="Year"
-        options={[
-          {value: 4, label: '4 digits'},
-          {value: 2, label: '2 digits'},
-        ]}
-        value={settings.yearDigits}
-        onChange={yearDigits => update({yearDigits})}
-      />
-      <Segmented
-        label="Separator"
-        options={[
-          {value: '-', label: '-'},
-          {value: '/', label: '/'},
-          {value: ' ', label: 'space'},
-        ]}
-        value={settings.separator}
-        onChange={separator => update({separator})}
+      <PositionGrid
+        value={settings.position}
+        onChange={position => update({position})}
       />
 
-      <Toggle label="Time" value={settings.showTime} onChange={showTime => update({showTime})} />
-      {settings.showTime && (
-        <>
-          <Segmented
-            label="Clock"
-            options={[
-              {value: '24h', label: '24h'},
-              {value: '12h', label: '12h'},
-            ]}
-            value={settings.clock}
-            onChange={clock => update({clock})}
-          />
-          <Toggle label="Seconds" value={settings.seconds} onChange={seconds => update({seconds})} />
-          <Segmented
-            label="Time placement"
-            options={[
-              {value: 'below', label: 'Below'},
-              {value: 'right', label: 'Right'},
-            ]}
-            value={settings.timePlacement}
-            onChange={timePlacement => update({timePlacement})}
-          />
-          <Toggle
-            label="Time in heading"
-            value={settings.timeInHeading}
-            onChange={timeInHeading => update({timeInHeading})}
-          />
-        </>
-      )}
+      <OptionRow title="Date">
+        <Segmented
+          label="Order"
+          options={[
+            {value: 'DMY', label: 'DD-MM'},
+            {value: 'MDY', label: 'MM-DD'},
+          ]}
+          value={settings.dateOrder}
+          onChange={dateOrder => update({dateOrder})}
+        />
+        <Segmented
+          label="Year"
+          options={[
+            {value: 4, label: '2026'},
+            {value: 2, label: '26'},
+          ]}
+          value={settings.yearDigits}
+          onChange={yearDigits => update({yearDigits})}
+        />
+        <Segmented
+          label="Separator"
+          options={[
+            {value: '-', label: '-'},
+            {value: '/', label: '/'},
+            {value: ' ', label: 'space'},
+          ]}
+          value={settings.separator}
+          onChange={separator => update({separator})}
+        />
+      </OptionRow>
 
-      <Segmented
-        label="Heading style"
-        options={[
-          {value: 1, label: 'Black'},
-          {value: 2, label: 'Gray-white'},
-          {value: 3, label: 'Gray-black'},
-          {value: 4, label: 'Shadow'},
-        ]}
-        value={settings.headingStyle}
-        onChange={headingStyle => update({headingStyle})}
-      />
+      <OptionRow title="Time">
+        <Toggle
+          variant="button"
+          label="Time"
+          value={settings.showTime}
+          onChange={showTime => update({showTime})}
+        />
+        {settings.showTime && (
+          <>
+            <Segmented
+              label="Clock"
+              options={[
+                {value: '24h', label: '24h'},
+                {value: '12h', label: '12h'},
+              ]}
+              value={settings.clock}
+              onChange={clock => update({clock})}
+            />
+            <Toggle
+              variant="button"
+              label="Seconds"
+              value={settings.seconds}
+              onChange={seconds => update({seconds})}
+            />
+            <Segmented
+              label="Placement"
+              options={[
+                {value: 'below', label: 'Below'},
+                {value: 'right', label: 'Right'},
+              ]}
+              value={settings.timePlacement}
+              onChange={timePlacement => update({timePlacement})}
+            />
+            <Toggle
+              variant="button"
+              label="In heading"
+              value={settings.timeInHeading}
+              onChange={timeInHeading => update({timeInHeading})}
+            />
+          </>
+        )}
+      </OptionRow>
+
+      <OptionRow title="Heading">
+        <Segmented
+          label="Style"
+          options={[
+            {value: 1, label: 'Black'},
+            {value: 2, label: 'Gray-white'},
+            {value: 3, label: 'Gray-black'},
+            {value: 4, label: 'Shadow'},
+          ]}
+          value={settings.headingStyle}
+          onChange={headingStyle => update({headingStyle})}
+        />
+      </OptionRow>
 
       <Preview settings={settings} now={time} />
 
-      <Pressable accessibilityRole="button" style={styles.close} onPress={closeView}>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.close}
+        onPress={closeView}>
         <Text style={ui.optionText}>Close</Text>
       </Pressable>
     </ScrollView>
@@ -158,10 +183,17 @@ export function SettingsScreen({
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: '#fff'},
-  content: {padding: 48},
+  content: {padding: 40},
   loading: {padding: 48},
-  title: {fontSize: 36, fontWeight: 'bold', color: '#000', marginBottom: 32},
-  error: {fontSize: 28, color: '#000', borderWidth: 3, borderColor: '#000', padding: 16, marginBottom: 28},
+  title: {fontSize: 36, fontWeight: 'bold', color: '#000', marginBottom: 20},
+  error: {
+    fontSize: 28,
+    color: '#000',
+    borderWidth: 3,
+    borderColor: '#000',
+    padding: 16,
+    marginBottom: 28,
+  },
   close: {
     alignSelf: 'flex-start',
     borderWidth: 3,

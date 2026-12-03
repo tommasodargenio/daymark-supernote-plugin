@@ -65,8 +65,8 @@ describe('SettingsScreen', () => {
     });
     expect(screen.getByText('Clock')).toBeTruthy();
     expect(screen.getByRole('switch', {name: 'Seconds'})).toBeTruthy();
-    expect(screen.getByText('Time placement')).toBeTruthy();
-    expect(screen.getByRole('switch', {name: 'Time in heading'})).toBeTruthy();
+    expect(screen.getByText('Placement')).toBeTruthy();
+    expect(screen.getByRole('switch', {name: 'In heading'})).toBeTruthy();
   });
 
   it('time sub-options keep their values when Time is turned off and on again', async () => {
@@ -117,12 +117,12 @@ describe('SettingsScreen', () => {
         fireEvent.press(screen.getByRole(role, {name}));
       });
     await press('button', 'BR');
-    await press('button', 'Month first');
-    await press('button', '2 digits');
+    await press('button', 'MM-DD');
+    await press('button', '26');
     await press('button', '12h');
     await press('switch', 'Seconds');
     await press('button', 'Right');
-    await press('switch', 'Time in heading');
+    await press('switch', 'In heading');
     await press('button', 'Black');
     expect(saved(io)).toEqual({
       ...DEFAULT_SETTINGS,
@@ -136,6 +136,20 @@ describe('SettingsScreen', () => {
       timeInHeading: true,
       headingStyle: 1,
     });
+  });
+
+  it('fits the date options on one row', async () => {
+    await open(memoryIO());
+    for (const label of ['Order', 'Year', 'Separator']) {
+      expect(screen.getByTestId('option-row-Date')).toContainElement(screen.getByText(label));
+    }
+  });
+
+  it('time row shows only the Time switch while time is off', async () => {
+    await open(memoryIO());
+    const row = screen.getByTestId('option-row-Time');
+    expect(row).toContainElement(screen.getByRole('switch', {name: 'Time'}));
+    expect(screen.queryByText('Clock')).toBeNull();
   });
 
   it('Close closes the view', async () => {

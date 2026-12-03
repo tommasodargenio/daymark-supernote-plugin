@@ -54,11 +54,8 @@ describe('Preview', () => {
     expect(bg('preview-box-0')).toBe(HEADING_LOOK[1].backgroundColor);
   });
 
-  it('page map places the box where it will be inserted', () => {
-    render(<Preview settings={s({position: 'BR'})} now={now} />);
-    const box = StyleSheet.flatten(screen.getByTestId('map-box-0').props.style);
-    const page = StyleSheet.flatten(screen.getByTestId('map-page').props.style);
-    expect(box.left).toBeGreaterThan((page.width as number) / 2);
-    expect(box.top).toBeGreaterThan((page.height as number) / 2);
+  it('has no page map', () => {
+    render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
+    expect(screen.queryByTestId('map-page')).toBeNull();
   });
 });

@@ -18,34 +18,50 @@ export function PositionGrid(props: {
   const drag = props.value === 'DRAG';
   return (
     <View style={ui.row}>
-      <Text style={ui.label}>Position</Text>
-      <View style={styles.page}>
-        {ROWS.map(row => (
-          <View key={row.join()} style={styles.gridRow}>
-            {row.map(p => {
-              const selected = p === props.value;
-              return (
-                <Pressable
-                  key={p}
-                  testID={`cell-${p}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={p}
-                  accessibilityState={{selected}}
-                  style={[styles.cell, selected && ui.selected]}
-                  onPress={() => props.onChange(p)}
-                />
-              );
-            })}
-          </View>
-        ))}
+      <Text style={[ui.label, styles.title]}>Position</Text>
+      <View style={styles.side}>
+        <View style={styles.page}>
+          {ROWS.map(row => (
+            <View key={row.join()} style={styles.gridRow}>
+              {row.map(p => {
+                const selected = p === props.value;
+                return (
+                  <Pressable
+                    key={p}
+                    testID={`cell-${p}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={p}
+                    accessibilityState={{selected}}
+                    style={[styles.cell, selected && ui.selected]}
+                    onPress={() => props.onChange(p)}
+                  />
+                );
+              })}
+            </View>
+          ))}
+        </View>
+        <Toggle
+          variant="button"
+          label="Let me drag"
+          value={drag}
+          onChange={on => props.onChange(on ? 'DRAG' : 'TL')}
+        />
       </View>
-      <Toggle label="Let me drag" value={drag} onChange={on => props.onChange(on ? 'DRAG' : 'TL')} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {alignSelf: 'flex-start', borderWidth: 3, borderColor: '#000', padding: 6, marginBottom: 16},
+  title: {fontWeight: 'bold'},
+  side: {flexDirection: 'row', alignItems: 'flex-start'},
+  page: {borderWidth: 3, borderColor: '#000', padding: 4, marginRight: 40},
   gridRow: {flexDirection: 'row'},
-  cell: {width: 72, height: 72, margin: 6, borderWidth: 2, borderColor: '#888', backgroundColor: '#fff'},
+  cell: {
+    width: 56,
+    height: 56,
+    margin: 4,
+    borderWidth: 2,
+    borderColor: '#888',
+    backgroundColor: '#fff',
+  },
 });

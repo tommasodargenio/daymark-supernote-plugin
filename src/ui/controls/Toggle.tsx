@@ -2,12 +2,33 @@ import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {ui} from '../theme';
 
-/** On/off switch drawn as a checkbox: e-ink friendly, no sliding animation. */
+/**
+ * On/off switch without sliding animation (e-ink): a checkbox, or (variant "button")
+ * a label over one On/Off button that lines up with Segmented columns.
+ */
 export function Toggle(props: {
   label: string;
   value: boolean;
   onChange(v: boolean): void;
+  variant?: 'checkbox' | 'button';
 }): React.JSX.Element {
+  if (props.variant === 'button') {
+    return (
+      <View style={ui.row}>
+        <Text style={ui.label}>{props.label}</Text>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={props.label}
+          accessibilityState={{checked: props.value}}
+          style={[ui.option, props.value && ui.selected]}
+          onPress={() => props.onChange(!props.value)}>
+          <Text style={[ui.optionText, props.value && ui.selectedText]}>
+            {props.value ? 'On' : 'Off'}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="switch"
@@ -24,7 +45,12 @@ export function Toggle(props: {
 }
 
 const styles = StyleSheet.create({
-  row: {flexDirection: 'row', alignItems: 'center', minHeight: 56, marginBottom: 28},
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 56,
+    marginBottom: 28,
+  },
   box: {
     width: 48,
     height: 48,

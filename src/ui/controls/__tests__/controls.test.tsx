@@ -3,6 +3,8 @@ import {fireEvent, render, screen} from '@testing-library/react-native';
 import {Segmented} from '../Segmented';
 import {Toggle} from '../Toggle';
 import {PositionGrid} from '../PositionGrid';
+import {OptionRow} from '../OptionRow';
+import {StyleSheet, Text} from 'react-native';
 
 const SEPARATORS = [
   {value: '-' as const, label: '-'},
@@ -84,5 +86,37 @@ describe('PositionGrid', () => {
     render(<PositionGrid value="DRAG" onChange={onChange} />);
     fireEvent.press(screen.getByRole('switch', {name: 'Let me drag'}));
     expect(onChange).toHaveBeenCalledWith('TL');
+  });
+});
+
+describe('Toggle as a button', () => {
+  it('shows its label above an Off button and turns on when pressed', () => {
+    const onChange = jest.fn();
+    render(<Toggle variant="button" label="Seconds" value={false} onChange={onChange} />);
+    expect(screen.getByText('Seconds')).toBeTruthy();
+    expect(screen.getByText('Off')).toBeTruthy();
+    fireEvent.press(screen.getByRole('switch', {name: 'Seconds'}));
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('shows On when on', () => {
+    render(<Toggle variant="button" label="Seconds" value onChange={jest.fn()} />);
+    expect(screen.getByText('On')).toBeTruthy();
+    expect(screen.getByRole('switch', {name: 'Seconds'}).props.accessibilityState).toEqual({checked: true});
+  });
+});
+
+describe('OptionRow', () => {
+  it('shows its title and lays the columns side by side, wrapping when narrow', () => {
+    render(
+      <OptionRow title="Date">
+        <Text>a</Text>
+        <Text>b</Text>
+      </OptionRow>,
+    );
+    expect(screen.getByText('Date')).toBeTruthy();
+    const cols = StyleSheet.flatten(screen.getByTestId('option-row-Date').props.style);
+    expect(cols.flexDirection).toBe('row');
+    expect(cols.flexWrap).toBe('wrap');
   });
 });
