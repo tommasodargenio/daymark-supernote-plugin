@@ -8,7 +8,10 @@ One tap on the toolbar button:
 2. makes it a heading in the style you picked, so it shows up in the note's table of contents,
 3. leaves it selected, so you can drag it somewhere else straight away.
 
-<!-- Screenshots: docs/screenshots/ -->
+<p>
+  <img src="docs/screenshots/note.png" alt="A note with the date inserted as a heading" width="320">
+  <img src="docs/screenshots/settings.png" alt="Daymark settings screen" width="320">
+</p>
 
 ## Install
 
