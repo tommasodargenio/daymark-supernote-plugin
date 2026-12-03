@@ -27,6 +27,7 @@ describe('parseSettings', () => {
       dateOrder: 'MDY',
       yearDigits: 2,
       separator: ' ',
+      month: 'long',
       showTime: true,
       clock: '12h',
       seconds: true,
@@ -53,5 +54,15 @@ describe('parseSettings', () => {
 
   it('always reports schema version 1', () => {
     expect(parseSettings({version: 7}).version).toBe(1);
+  });
+
+  it('month: missing (older files) → number', () => {
+    expect(parseSettings({}).month).toBe('number');
+  });
+
+  it('month: keeps short/long, rejects anything else', () => {
+    expect(parseSettings({month: 'short'}).month).toBe('short');
+    expect(parseSettings({month: 'long'}).month).toBe('long');
+    expect(parseSettings({month: 'Dec'}).month).toBe('number');
   });
 });
