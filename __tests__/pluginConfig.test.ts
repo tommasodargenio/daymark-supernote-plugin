@@ -34,9 +34,31 @@ describe('release metadata', () => {
     expect(perms === undefined || perms.length === 0).toBe(true);
   });
 
-  it('release Android manifest requests no permissions', () => {
-    const manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
-    expect(manifest).not.toMatch(/uses-permission/);
+  // Libraries (react-native, react-native-fs, sn-plugin-lib's pathselector) merge these in; Daymark uses none.
+  const LIBRARY_PERMISSIONS = [
+    'INTERNET',
+    'READ_EXTERNAL_STORAGE',
+    'WRITE_EXTERNAL_STORAGE',
+    'MANAGE_EXTERNAL_STORAGE',
+    'SYSTEM_ALERT_WINDOW',
+    'MOUNT_UNMOUNT_FILESYSTEMS',
+  ];
+  const manifest = (variant: string) =>
+    fs.readFileSync(path.join(root, `android/app/src/${variant}/AndroidManifest.xml`), 'utf8');
+  const usesPermissions = (xml: string) => xml.match(/<uses-permission[^>]*>/g) ?? [];
+
+  it.each(LIBRARY_PERMISSIONS)('the package strips the merged %s permission', perm => {
+    expect(manifest('main')).toMatch(
+      new RegExp(`<uses-permission\\s+android:name="android\\.permission\\.${perm}"\\s+tools:node="remove"\\s*/>`),
+    );
+  });
+
+  it('no manifest adds a permission', () => {
+    for (const variant of ['main', 'debug']) {
+      for (const tag of usesPermissions(manifest(variant))) {
+        expect(tag).toMatch(/tools:node="remove"/);
+      }
+    }
   });
 
   it('has an icon file', () => {
