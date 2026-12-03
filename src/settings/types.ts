@@ -3,6 +3,8 @@ export type Position = 'TL' | 'TC' | 'TR' | 'ML' | 'C' | 'MR' | 'BL' | 'BC' | 'B
 /** sn-plugin-lib title styles: 1 black, 2 gray-white, 3 gray-black, 4 shadow. */
 export type HeadingStyle = 1 | 2 | 3 | 4;
 
+export type HeadingScope = 'none' | 'date' | 'time' | 'both';
+
 export interface Settings {
   version: 1;
   position: Position;
@@ -15,7 +17,8 @@ export interface Settings {
   clock: '24h' | '12h';
   seconds: boolean;
   timePlacement: 'below' | 'right';
-  timeInHeading: boolean;
+  /** Which part becomes the heading. 'both' = date and time in one box. */
+  heading: HeadingScope;
   headingStyle: HeadingStyle;
 }
 
@@ -30,6 +33,6 @@ export const DEFAULT_SETTINGS: Settings = {
   clock: '24h',
   seconds: false,
   timePlacement: 'below',
-  timeInHeading: false,
+  heading: 'date',
   headingStyle: 2,
 };

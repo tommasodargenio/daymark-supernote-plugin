@@ -12,10 +12,12 @@ export const GAP = 12;
 export const LASSO_PAD = 8;
 
 export interface BoxPlan {
-  /** Insert order; boxes[0] is always the heading box. */
+  /** Insert order: date box first, then the time box if separate. */
   boxes: TextBoxSpec[];
-  /** Lasso this, then set the heading. */
-  headingRect: Rect;
+  /** Index of the box that becomes the heading, or null for no heading. */
+  headingIndex: number | null;
+  /** Lasso this, then set the heading; null for no heading. */
+  headingRect: Rect | null;
   /** Lasso this last so the result stays selected. */
   selectRect: Rect;
 }
@@ -68,7 +70,8 @@ function boxTexts(stamp: Stamp, s: Settings): string[] {
   if (stamp.time === null) {
     return [stamp.date];
   }
-  if (s.timeInHeading) {
+  // 'both' and 'none' keep date and time together in one box.
+  if (s.heading === 'both' || s.heading === 'none') {
     const joiner = s.timePlacement === 'right' ? ' ' : '\n';
     return [stamp.date + joiner + stamp.time];
   }
@@ -110,9 +113,13 @@ export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
     bottom: Math.max(...all.map(r => r.bottom)),
   };
 
+  // 'time' needs a separate time box; without one the date is the heading.
+  const headingIndex = s.heading === 'none' ? null : s.heading === 'time' && boxes.length === 2 ? 1 : 0;
+
   return {
     boxes,
-    headingRect: padInside(boxes[0].rect, page),
+    headingIndex,
+    headingRect: headingIndex === null ? null : padInside(boxes[headingIndex].rect, page),
     selectRect: padInside(union, page),
   };
 }

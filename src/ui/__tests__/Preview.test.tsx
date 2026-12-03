@@ -22,20 +22,20 @@ describe('Preview', () => {
   });
 
   it('time outside the heading gets its own plain box', () => {
-    render(<Preview settings={s({showTime: true, timeInHeading: false})} now={now} />);
+    render(<Preview settings={s({showTime: true, heading: 'date'})} now={now} />);
     expect(screen.getByTestId('preview-box-1')).toBeTruthy();
     expect(bg('preview-box-1')).toBe('#fff');
     expect(bg('preview-box-0')).toBe(HEADING_LOOK[2].backgroundColor);
   });
 
   it('time in the heading, below: one box with two lines', () => {
-    render(<Preview settings={s({showTime: true, timeInHeading: true, timePlacement: 'below'})} now={now} />);
+    render(<Preview settings={s({showTime: true, heading: 'both', timePlacement: 'below'})} now={now} />);
     expect(screen.queryByTestId('preview-box-1')).toBeNull();
     expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026\n9:05');
   });
 
   it('time in the heading, right: one line', () => {
-    render(<Preview settings={s({showTime: true, timeInHeading: true, timePlacement: 'right'})} now={now} />);
+    render(<Preview settings={s({showTime: true, heading: 'both', timePlacement: 'right'})} now={now} />);
     expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026 9:05');
   });
 
@@ -52,6 +52,18 @@ describe('Preview', () => {
   it('draws the heading in the chosen style', () => {
     render(<Preview settings={s({headingStyle: 1})} now={now} />);
     expect(bg('preview-box-0')).toBe(HEADING_LOOK[1].backgroundColor);
+  });
+
+  it('heading on the time: the time box is styled, the date is plain', () => {
+    render(<Preview settings={s({showTime: true, heading: 'time'})} now={now} />);
+    expect(bg('preview-box-1')).toBe(HEADING_LOOK[2].backgroundColor);
+    expect(bg('preview-box-0')).toBe('#fff');
+  });
+
+  it('no heading: nothing is styled', () => {
+    render(<Preview settings={s({showTime: true, heading: 'none'})} now={now} />);
+    expect(bg('preview-box-0')).toBe('#fff');
+    expect(screen.queryByTestId('preview-box-1')).toBeNull();
   });
 
   it('has no page map', () => {

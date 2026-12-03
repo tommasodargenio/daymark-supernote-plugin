@@ -17,7 +17,7 @@ const r = Math.round;
 const twoBoxes = (over: Partial<Settings>): Settings => ({
   ...DEFAULT_SETTINGS,
   showTime: true,
-  timeInHeading: false,
+  heading: 'date',
   ...over,
 });
 
@@ -46,12 +46,12 @@ describe('planBoxes — composition', () => {
   });
 
   it('time in heading, right: one box "date time"', () => {
-    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'right'}, page);
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, heading: 'both', timePlacement: 'right'}, page);
     expect(plan.boxes.map(b => b.text)).toEqual([`${DATE} ${TIME}`]);
   });
 
   it('time in heading, below: one two-line box with two-line height', () => {
-    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'below'}, page);
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, heading: 'both', timePlacement: 'below'}, page);
     expect(plan.boxes.map(b => b.text)).toEqual([`${DATE}\n${TIME}`]);
     const {rect} = plan.boxes[0];
     expect(rect.bottom - rect.top).toBe(r(128 + h(`${DATE}\n${TIME}`)) - 128);
@@ -126,7 +126,7 @@ describe('planBoxes — page sizes', () => {
         expect(b.rect.left).toBeGreaterThanOrEqual(0);
         expect(b.rect.top).toBeGreaterThanOrEqual(0);
       }
-      for (const x of [plan.headingRect, plan.selectRect]) {
+      for (const x of [plan.headingRect!, plan.selectRect]) {
         expect(x.left).toBeGreaterThanOrEqual(0);
         expect(x.top).toBeGreaterThanOrEqual(0);
         expect(x.right).toBeLessThanOrEqual(tiny.width);
@@ -142,12 +142,69 @@ describe('planBoxes — page sizes', () => {
     const narrow = {width: 700, height: 900}; // the group is ~650px wide, so the clamp has to act
     for (const position of ['TR', 'BR'] as const) {
       const plan = planBoxes(stamp, {...s, position}, narrow);
-      for (const box of [...plan.boxes.map(b => b.rect), plan.headingRect, plan.selectRect]) {
+      for (const box of [...plan.boxes.map(b => b.rect), plan.headingRect!, plan.selectRect]) {
         expect(box.left).toBeGreaterThanOrEqual(0);
         expect(box.right).toBeLessThanOrEqual(narrow.width);
         expect(box.bottom).toBeLessThanOrEqual(narrow.height);
       }
       expect(plan.boxes[1].rect.right).toBeGreaterThan(narrow.width - narrow.width * 0.05 - 1);
+    }
+  });
+});
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+describe('planBoxes — what becomes the heading', () => {
+  it('none, time off: one box, no heading', () => {
+    const plan = planBoxes(dateOnly, {...DEFAULT_SETTINGS, heading: 'none'}, page);
+    expect(plan.boxes.map(b => b.text)).toEqual([DATE]);
+    expect(plan.headingRect).toBeNull();
+    expect(plan.headingIndex).toBeNull();
+  });
+
+  it('none, time on: one box with date and time, no heading', () => {
+    const plan = planBoxes(withTime, twoBoxes({heading: 'none', timePlacement: 'right'}), page);
+    expect(plan.boxes.map(b => b.text)).toEqual([`${DATE} ${TIME}`]);
+    expect(plan.headingRect).toBeNull();
+    expect(plan.selectRect).toEqual(pad(plan.boxes[0].rect));
+  });
+
+  it('date, time on: two boxes, heading on the date', () => {
+    const plan = planBoxes(withTime, twoBoxes({heading: 'date'}), page);
+    expect(plan.boxes.map(b => b.text)).toEqual([DATE, TIME]);
+    expect(plan.headingIndex).toBe(0);
+    expect(plan.headingRect).toEqual(pad(plan.boxes[0].rect));
+  });
+
+  it('time, time on: two boxes, heading on the time', () => {
+    const plan = planBoxes(withTime, twoBoxes({heading: 'time'}), page);
+    expect(plan.boxes.map(b => b.text)).toEqual([DATE, TIME]);
+    expect(plan.headingIndex).toBe(1);
+    expect(plan.headingRect).toEqual(pad(plan.boxes[1].rect));
+  });
+
+  it('time, time off: falls back to the date', () => {
+    const plan = planBoxes(dateOnly, {...DEFAULT_SETTINGS, heading: 'time'}, page);
+    expect(plan.headingIndex).toBe(0);
+    expect(plan.headingRect).toEqual(pad(plan.boxes[0].rect));
+  });
+
+  it('both, time on below: one box on two lines, heading', () => {
+    const plan = planBoxes(withTime, twoBoxes({heading: 'both', timePlacement: 'below'}), page);
+    expect(plan.boxes.map(b => b.text)).toEqual([`${DATE}\n${TIME}`]);
+    expect(plan.headingIndex).toBe(0);
+  });
+
+  it('the heading lasso never catches the other box, at any position and placement', () => {
+    const positions: Position[] = ['TL', 'TC', 'TR', 'ML', 'C', 'MR', 'BL', 'BC', 'BR', 'DRAG'];
+    for (const position of positions) {
+      for (const timePlacement of ['below', 'right'] as const) {
+        const onTime = planBoxes(withTime, twoBoxes({heading: 'time', position, timePlacement}), page);
+        expect(overlaps(onTime.headingRect!, onTime.boxes[0].rect)).toBe(false);
+        const onDate = planBoxes(withTime, twoBoxes({heading: 'date', position, timePlacement}), page);
+        expect(overlaps(onDate.headingRect!, onDate.boxes[1].rect)).toBe(false);
+      }
     }
   });
 });

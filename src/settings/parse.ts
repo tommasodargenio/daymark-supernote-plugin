@@ -13,7 +13,7 @@ const ALLOWED: {[K in Field]: readonly Settings[K][]} = {
   clock: ['24h', '12h'],
   seconds: [true, false],
   timePlacement: ['below', 'right'],
-  timeInHeading: [true, false],
+  heading: ['none', 'date', 'time', 'both'],
   headingStyle: [1, 2, 3, 4],
 };
 
@@ -29,6 +29,10 @@ export function parseSettings(raw: unknown): Settings {
     if ((ALLOWED[key] as readonly unknown[]).includes(value)) {
       (out as unknown as Record<string, unknown>)[key] = value;
     }
+  }
+  // Files from before 'heading' existed: migrate the old timeInHeading switch.
+  if (!(ALLOWED.heading as readonly unknown[]).includes(src.heading)) {
+    out.heading = src.timeInHeading === true ? 'both' : 'date';
   }
   return out;
 }
