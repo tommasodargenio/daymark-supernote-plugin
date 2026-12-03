@@ -44,7 +44,7 @@ export function Preview({
           settings.timePlacement === 'right' ? styles.row : styles.column,
         ]}>
         {plan.boxes.map((b, i) => {
-          const heading = i === 0;
+          const heading = i === plan.headingIndex;
           const boxStyle: ViewStyle = heading
             ? {...styles.box, ...headingBox}
             : {...styles.box, backgroundColor: '#fff'};
@@ -55,7 +55,7 @@ export function Preview({
           return (
             <View key={i} testID={`preview-box-${i}`} style={boxStyle}>
               <Text
-                testID={heading ? 'preview-text' : `preview-text-${i}`}
+                testID={i === 0 ? 'preview-text' : `preview-text-${i}`}
                 style={textStyle}>
                 {b.text}
               </Text>

@@ -155,28 +155,44 @@ export function SettingsScreen({
               value={settings.timePlacement}
               onChange={timePlacement => update({timePlacement})}
             />
-            <Toggle
-              variant="button"
-              label="In heading"
-              value={settings.heading === 'both'}
-              onChange={on => update({heading: on ? 'both' : 'date'})}
-            />
           </>
         )}
       </OptionRow>
 
       <OptionRow title="Heading">
         <Segmented
-          label="Style"
+          label="Heading on"
           options={[
-            {value: 1, label: 'Black'},
-            {value: 2, label: 'Gray-white'},
-            {value: 3, label: 'Gray-black'},
-            {value: 4, label: 'Shadow'},
+            {value: 'none', label: 'None'},
+            {value: 'date', label: 'Date'},
+            ...(settings.showTime
+              ? [
+                  {value: 'time' as const, label: 'Time'},
+                  {value: 'both' as const, label: 'Both'},
+                ]
+              : []),
           ]}
-          value={settings.headingStyle}
-          onChange={headingStyle => update({headingStyle})}
+          value={
+            // Without the time, Time/Both insert the date as heading: show that.
+            !settings.showTime && settings.heading !== 'none'
+              ? 'date'
+              : settings.heading
+          }
+          onChange={heading => update({heading})}
         />
+        {settings.heading !== 'none' && (
+          <Segmented
+            label="Style"
+            options={[
+              {value: 1, label: 'Black'},
+              {value: 2, label: 'Gray-white'},
+              {value: 3, label: 'Gray-black'},
+              {value: 4, label: 'Shadow'},
+            ]}
+            value={settings.headingStyle}
+            onChange={headingStyle => update({headingStyle})}
+          />
+        )}
       </OptionRow>
 
       <Preview settings={settings} now={time} />

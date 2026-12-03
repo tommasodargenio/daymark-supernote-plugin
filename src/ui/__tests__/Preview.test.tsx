@@ -54,6 +54,18 @@ describe('Preview', () => {
     expect(bg('preview-box-0')).toBe(HEADING_LOOK[1].backgroundColor);
   });
 
+  it('heading on the time: the time box is styled, the date is plain', () => {
+    render(<Preview settings={s({showTime: true, heading: 'time'})} now={now} />);
+    expect(bg('preview-box-1')).toBe(HEADING_LOOK[2].backgroundColor);
+    expect(bg('preview-box-0')).toBe('#fff');
+  });
+
+  it('no heading: nothing is styled', () => {
+    render(<Preview settings={s({showTime: true, heading: 'none'})} now={now} />);
+    expect(bg('preview-box-0')).toBe('#fff');
+    expect(screen.queryByTestId('preview-box-1')).toBeNull();
+  });
+
   it('has no page map', () => {
     render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
     expect(screen.queryByTestId('map-page')).toBeNull();
