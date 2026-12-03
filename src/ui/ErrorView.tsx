@@ -3,10 +3,10 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {PluginManager} from 'sn-plugin-lib';
 import {setLastError, setMode} from './appState';
 
-/** Leaves error mode (so the next open isn't a stale error) and closes the view. */
+/** Leaves error mode (so the next open isn't a stale error), unmounts the screen and closes the view. */
 export function closeView(): void {
   setLastError(null);
-  setMode('settings');
+  setMode('closed');
   PluginManager.closePluginView();
 }
 

@@ -1,0 +1,212 @@
+import React from 'react';
+import {act, fireEvent, render, screen} from '@testing-library/react-native';
+import {PluginManager} from 'sn-plugin-lib';
+import {SettingsScreen} from '../SettingsScreen';
+import type {FileIO} from '../../settings/store';
+import {DEFAULT_SETTINGS} from '../../settings/types';
+
+function memoryIO(initial?: string): FileIO & {files: Map<string, string>} {
+  const files = new Map<string, string>();
+  if (initial !== undefined) {
+    files.set('/p/settings.json', initial);
+  }
+  return {
+    files,
+    dir: async () => '/p',
+    read: async path => files.get(path) ?? null,
+    write: jest.fn(async (path: string, data: string) => {
+      files.set(path, data);
+    }),
+    rename: async (from, to) => {
+      files.set(to, files.get(from)!);
+      files.delete(from);
+    },
+  };
+}
+
+const saved = (io: {files: Map<string, string>}) => JSON.parse(io.files.get('/p/settings.json')!);
+const now = () => new Date(2026, 11, 2, 9, 5, 7);
+
+async function open(io: FileIO, clock = now) {
+  render(<SettingsScreen io={io} now={clock} />);
+  await screen.findByText('Preview', {}, {timeout: 5000});
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('SettingsScreen', () => {
+  it('shows the saved position selected', async () => {
+    await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, position: 'BC'})));
+    expect(screen.getByTestId('cell-BC').props.accessibilityState).toEqual({selected: true});
+  });
+
+  it('a corrupt settings file shows the defaults', async () => {
+    await open(memoryIO('{not json'));
+    expect(screen.getByTestId('cell-TL').props.accessibilityState).toEqual({selected: true});
+    expect(screen.getByTestId('preview-text').props.children).toBe('02-12-2026');
+  });
+
+  it('changing the separator saves it and updates the preview', async () => {
+    const io = memoryIO();
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: '/'}));
+    });
+    expect(saved(io).separator).toBe('/');
+    expect(screen.getByTestId('preview-text').props.children).toBe('02/12/2026');
+  });
+
+  it('time options appear only when Time is on', async () => {
+    await open(memoryIO());
+    expect(screen.queryByText('Clock')).toBeNull();
+    expect(screen.queryByRole('switch', {name: 'Seconds'})).toBeNull();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('switch', {name: 'Time'}));
+    });
+    expect(screen.getByText('Clock')).toBeTruthy();
+    expect(screen.getByRole('switch', {name: 'Seconds'})).toBeTruthy();
+    expect(screen.getByText('Placement')).toBeTruthy();
+    expect(screen.getByRole('switch', {name: 'In heading'})).toBeTruthy();
+  });
+
+  it('time sub-options keep their values when Time is turned off and on again', async () => {
+    const io = memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true}));
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: '12h'}));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByRole('switch', {name: 'Time'}));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByRole('switch', {name: 'Time'}));
+    });
+    expect(screen.getByRole('button', {name: '12h'}).props.accessibilityState).toEqual({selected: true});
+    expect(saved(io).clock).toBe('12h');
+  });
+
+  it('a failed save shows a message and keeps the chosen value', async () => {
+    const io = memoryIO();
+    (io.write as jest.Mock).mockRejectedValue(new Error('disk full'));
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: '/'}));
+    });
+    expect(screen.getByText("Couldn't save settings")).toBeTruthy();
+    expect(screen.getByRole('button', {name: '/'}).props.accessibilityState).toEqual({selected: true});
+  });
+
+  it('the save message clears after a later save works', async () => {
+    const io = memoryIO();
+    (io.write as jest.Mock).mockRejectedValueOnce(new Error('disk full'));
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: '/'}));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'space'}));
+    });
+    expect(screen.queryByText("Couldn't save settings")).toBeNull();
+  });
+
+  it('every option is saved', async () => {
+    const io = memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true}));
+    await open(io);
+    const press = async (role: 'button' | 'switch', name: string) =>
+      act(async () => {
+        fireEvent.press(screen.getByRole(role, {name}));
+      });
+    await press('button', 'BR');
+    await press('button', 'MM-DD');
+    await press('button', '26');
+    await press('button', '12h');
+    await press('switch', 'Seconds');
+    await press('button', 'Right');
+    await press('switch', 'In heading');
+    await press('button', 'Black');
+    expect(saved(io)).toEqual({
+      ...DEFAULT_SETTINGS,
+      position: 'BR',
+      dateOrder: 'MDY',
+      yearDigits: 2,
+      showTime: true,
+      clock: '12h',
+      seconds: true,
+      timePlacement: 'right',
+      timeInHeading: true,
+      headingStyle: 1,
+    });
+  });
+
+  it('fits the date options on one row', async () => {
+    await open(memoryIO());
+    for (const label of ['Order', 'Year', 'Separator']) {
+      expect(screen.getByTestId('option-row-Date')).toContainElement(screen.getByText(label));
+    }
+  });
+
+  it('time row shows only the Time switch while time is off', async () => {
+    await open(memoryIO());
+    const row = screen.getByTestId('option-row-Time');
+    expect(row).toContainElement(screen.getByRole('switch', {name: 'Time'}));
+    expect(screen.queryByText('Clock')).toBeNull();
+  });
+
+  it('Close closes the view', async () => {
+    await open(memoryIO());
+    fireEvent.press(screen.getByText('Close'));
+    expect(PluginManager.closePluginView).toHaveBeenCalled();
+  });
+
+  describe('preview clock', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const ticking = () => {
+      let t = new Date(2026, 11, 2, 9, 5, 7).getTime();
+      return () => new Date((t += 1000));
+    };
+
+    it('with seconds on, refreshes every second', async () => {
+      const io = memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true, seconds: true}));
+      await open(io, ticking());
+      const before = screen.getByText(/^09:05:\d\d$/).props.children;
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.getByText(/^09:05:\d\d$/).props.children).not.toBe(before);
+    });
+
+    it('turning Seconds on shows the current time straight away', async () => {
+      let t = new Date(2026, 11, 2, 9, 5, 7).getTime();
+      const clock = () => new Date(t);
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);
+      t += 40000;
+      await act(async () => {
+        fireEvent.press(screen.getByRole('switch', {name: 'Seconds'}));
+      });
+      expect(screen.getByText('09:05:47')).toBeTruthy();
+    });
+
+    it('with seconds off, the minute changes on the minute', async () => {
+      let t = new Date(2026, 11, 2, 9, 5, 58).getTime();
+      const clock = () => new Date(t);
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);
+      t += 2000;
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      expect(screen.getByText('09:06')).toBeTruthy();
+    });
+
+    it('with seconds off, does not redraw every second', async () => {
+      const clock = jest.fn(now);
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true})), clock);
+      const calls = clock.mock.calls.length;
+      await act(async () => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(clock.mock.calls.length).toBe(calls);
+    });
+  });
+});

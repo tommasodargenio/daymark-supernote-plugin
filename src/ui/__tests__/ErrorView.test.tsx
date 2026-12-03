@@ -16,12 +16,12 @@ describe('ErrorView', () => {
     expect(PluginManager.closePluginView).toHaveBeenCalled();
   });
 
-  it('Close leaves error mode so the next open is not a stale error', () => {
+  it('Close leaves error mode (to closed, so nothing renders behind the closed view)', () => {
     setLastError('old');
     setMode('error');
     render(<ErrorView message="X" />);
     fireEvent.press(screen.getByText('Close'));
-    expect(getMode()).toBe('settings');
+    expect(getMode()).toBe('closed');
     expect(getLastError()).toBeNull();
   });
 });
