@@ -142,10 +142,10 @@ describe('planBoxes — page sizes', () => {
     const narrow = {width: 700, height: 900}; // the group is ~650px wide, so the clamp has to act
     for (const position of ['TR', 'BR'] as const) {
       const plan = planBoxes(stamp, {...s, position}, narrow);
-      for (const r of [...plan.boxes.map(b => b.rect), plan.headingRect, plan.selectRect]) {
-        expect(r.left).toBeGreaterThanOrEqual(0);
-        expect(r.right).toBeLessThanOrEqual(narrow.width);
-        expect(r.bottom).toBeLessThanOrEqual(narrow.height);
+      for (const box of [...plan.boxes.map(b => b.rect), plan.headingRect, plan.selectRect]) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(narrow.width);
+        expect(box.bottom).toBeLessThanOrEqual(narrow.height);
       }
       expect(plan.boxes[1].rect.right).toBeGreaterThan(narrow.width - narrow.width * 0.05 - 1);
     }
