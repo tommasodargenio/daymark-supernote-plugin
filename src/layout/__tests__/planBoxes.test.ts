@@ -135,7 +135,7 @@ describe('planBoxes — page sizes', () => {
     }
   });
 
-  it('a long month name with the time on the right stays on the page at TR and BR', () => {
+  it('a long month name with the time on the right stays on the page at TR and BR (time drops below)', () => {
     const s = {...DEFAULT_SETTINGS, month: 'long' as const, showTime: true, clock: '12h' as const,
       seconds: true, timePlacement: 'right' as const};
     const stamp = formatStamp(new Date(2026, 8, 30, 12, 59, 59), s);
@@ -147,7 +147,8 @@ describe('planBoxes — page sizes', () => {
         expect(box.right).toBeLessThanOrEqual(narrow.width);
         expect(box.bottom).toBeLessThanOrEqual(narrow.height);
       }
-      expect(plan.boxes[1].rect.right).toBeGreaterThan(narrow.width - narrow.width * 0.05 - 1);
+      // Too wide for "right" between the margins: the time drops below the date.
+      expect(plan.boxes[1].rect.top).toBe(plan.boxes[0].rect.bottom + GAP);
     }
   });
 });
@@ -191,6 +192,44 @@ describe('planBoxes — text size and style', () => {
         expect(box.bottom).toBeLessThanOrEqual(page.height);
       }
     }
+  });
+});
+
+describe('planBoxes — too wide for "right" on a narrow page', () => {
+  const nomad = {width: 1404, height: 1872};
+  const widest: Settings = {...DEFAULT_SETTINGS, fontSize: 86, bold: true, italic: true, month: 'long',
+    showTime: true, clock: '12h', seconds: true, timePlacement: 'right'};
+  const stamp = formatStamp(new Date(2026, 8, 30, 12, 59, 59), widest);
+
+  it.each(['date', 'time', 'both', 'none'] as const)(
+    'heading %s: every box stays on a 1404-wide page, at every position',
+    heading => {
+      for (const position of ['TL', 'TC', 'TR', 'ML', 'C', 'MR', 'BL', 'BC', 'BR', 'DRAG'] as Position[]) {
+        const plan = planBoxes(stamp, {...widest, heading, position}, nomad);
+        for (const box of plan.boxes.map(b => b.rect)) {
+          expect(box.left).toBeGreaterThanOrEqual(0);
+          expect(box.right).toBeLessThanOrEqual(nomad.width);
+          expect(box.bottom).toBeLessThanOrEqual(nomad.height);
+        }
+      }
+    },
+  );
+
+  it('two boxes: the time drops below the date', () => {
+    const [date, time] = planBoxes(stamp, {...widest, heading: 'date'}, nomad).boxes;
+    expect(time.rect.left).toBe(date.rect.left);
+    expect(time.rect.top).toBe(date.rect.bottom + GAP);
+  });
+
+  it('one box: date and time go on two lines', () => {
+    const [box] = planBoxes(stamp, {...widest, heading: 'both'}, nomad).boxes;
+    expect(box.text).toBe(`${stamp.date}\n${stamp.time}`);
+  });
+
+  it('when it fits, "right" is kept (Manta page)', () => {
+    const [date, time] = planBoxes(stamp, {...widest, heading: 'date'}, page).boxes;
+    expect(time.rect.top).toBe(date.rect.top);
+    expect(time.rect.left).toBe(date.rect.right + GAP);
   });
 });
 

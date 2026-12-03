@@ -65,26 +65,26 @@ function padInside(r: Rect, page: Size): Rect {
   };
 }
 
-function boxTexts(stamp: Stamp, s: Settings): string[] {
+type Placement = Settings['timePlacement'];
+
+function boxTexts(stamp: Stamp, s: Settings, placement: Placement): string[] {
   if (stamp.time === null) {
     return [stamp.date];
   }
   // 'both' and 'none' keep date and time together in one box.
   if (s.heading === 'both' || s.heading === 'none') {
-    const joiner = s.timePlacement === 'right' ? ' ' : '\n';
+    const joiner = placement === 'right' ? ' ' : '\n';
     return [stamp.date + joiner + stamp.time];
   }
   return [stamp.date, stamp.time];
 }
 
-/** Where the stamp's text boxes go on the page and what to lasso. Pure; page pixels. */
-export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
-  const texts = boxTexts(stamp, s);
+/** Texts, their sizes, offsets inside the group, and the group size, for one placement. */
+function groupLayout(stamp: Stamp, s: Settings, placement: Placement) {
+  const texts = boxTexts(stamp, s, placement);
   const style = {bold: s.bold, italic: s.italic};
   const sizes = texts.map(t => measureText(t, s.fontSize, style));
-  const right = s.timePlacement === 'right';
-
-  // Offsets of each box inside the group, and the group size.
+  const right = placement === 'right';
   const offsets = [{x: 0, y: 0}];
   let group: Size = sizes[0];
   if (sizes.length === 2) {
@@ -94,6 +94,17 @@ export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
       ? {width: a.width + GAP + b.width, height: Math.max(a.height, b.height)}
       : {width: Math.max(a.width, b.width), height: a.height + GAP + b.height};
   }
+  return {texts, sizes, offsets, group};
+}
+
+/** Where the stamp's text boxes go on the page and what to lasso. Pure; page pixels. */
+export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
+  // Time to the right only while it fits between the margins; otherwise below (big text, narrow pages).
+  let layout = groupLayout(stamp, s, s.timePlacement);
+  if (s.timePlacement === 'right' && layout.group.width > page.width * (1 - 2 * MARGIN_RATIO)) {
+    layout = groupLayout(stamp, s, 'below');
+  }
+  const {texts, sizes, offsets, group} = layout;
 
   const [hKind, vKind] = ANCHORS[s.position];
   const x = anchor(hKind, page.width, group.width);
