@@ -8,6 +8,7 @@ const ALLOWED: {[K in Field]: readonly Settings[K][]} = {
   dateOrder: ['DMY', 'MDY'],
   yearDigits: [2, 4],
   separator: ['-', '/', ' '],
+  month: ['number', 'short', 'long'],
   showTime: [true, false],
   clock: ['24h', '12h'],
   seconds: [true, false],

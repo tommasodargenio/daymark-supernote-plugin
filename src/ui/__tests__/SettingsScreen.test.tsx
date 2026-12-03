@@ -43,7 +43,7 @@ describe('SettingsScreen', () => {
   it('a corrupt settings file shows the defaults', async () => {
     await open(memoryIO('{not json'));
     expect(screen.getByTestId('cell-TL').props.accessibilityState).toEqual({selected: true});
-    expect(screen.getByTestId('preview-text').props.children).toBe('02-12-2026');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-12-2026');
   });
 
   it('changing the separator saves it and updates the preview', async () => {
@@ -53,7 +53,7 @@ describe('SettingsScreen', () => {
       fireEvent.press(screen.getByRole('button', {name: '/'}));
     });
     expect(saved(io).separator).toBe('/');
-    expect(screen.getByTestId('preview-text').props.children).toBe('02/12/2026');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2/12/2026');
   });
 
   it('time options appear only when Time is on', async () => {
@@ -138,9 +138,30 @@ describe('SettingsScreen', () => {
     });
   });
 
+  it('month as a name saves it and shows it in the preview', async () => {
+    const io = memoryIO();
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'Dec'}));
+    });
+    expect(saved(io).month).toBe('short');
+    expect(screen.getByTestId('preview-text').props.children).toBe('2-Dec-2026');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'December'}));
+    });
+    expect(saved(io).month).toBe('long');
+  });
+
+  it('month buttons stay distinct in May (short and long names are equal)', async () => {
+    await open(memoryIO(), () => new Date(2026, 4, 9));
+    for (const name of ['12', 'Dec', 'December']) {
+      expect(screen.getAllByRole('button', {name})).toHaveLength(1);
+    }
+  });
+
   it('fits the date options on one row', async () => {
     await open(memoryIO());
-    for (const label of ['Order', 'Year', 'Separator']) {
+    for (const label of ['Order', 'Year', 'Month', 'Separator']) {
       expect(screen.getByTestId('option-row-Date')).toContainElement(screen.getByText(label));
     }
   });
@@ -170,11 +191,11 @@ describe('SettingsScreen', () => {
     it('with seconds on, refreshes every second', async () => {
       const io = memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true, seconds: true}));
       await open(io, ticking());
-      const before = screen.getByText(/^09:05:\d\d$/).props.children;
+      const before = screen.getByText(/^9:05:\d\d$/).props.children;
       await act(async () => {
         jest.advanceTimersByTime(1000);
       });
-      expect(screen.getByText(/^09:05:\d\d$/).props.children).not.toBe(before);
+      expect(screen.getByText(/^9:05:\d\d$/).props.children).not.toBe(before);
     });
 
     it('turning Seconds on shows the current time straight away', async () => {
@@ -185,7 +206,7 @@ describe('SettingsScreen', () => {
       await act(async () => {
         fireEvent.press(screen.getByRole('switch', {name: 'Seconds'}));
       });
-      expect(screen.getByText('09:05:47')).toBeTruthy();
+      expect(screen.getByText('9:05:47')).toBeTruthy();
     });
 
     it('with seconds off, the minute changes on the minute', async () => {
@@ -196,7 +217,7 @@ describe('SettingsScreen', () => {
       await act(async () => {
         jest.advanceTimersByTime(2000);
       });
-      expect(screen.getByText('09:06')).toBeTruthy();
+      expect(screen.getByText('9:06')).toBeTruthy();
     });
 
     it('with seconds off, does not redraw every second', async () => {
