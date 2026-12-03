@@ -133,7 +133,7 @@ describe('SettingsScreen', () => {
       clock: '12h',
       seconds: true,
       timePlacement: 'right',
-      timeInHeading: true,
+      heading: 'both',
       headingStyle: 1,
     });
   });

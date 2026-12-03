@@ -17,7 +17,7 @@ const r = Math.round;
 const twoBoxes = (over: Partial<Settings>): Settings => ({
   ...DEFAULT_SETTINGS,
   showTime: true,
-  timeInHeading: false,
+  heading: 'date',
   ...over,
 });
 
@@ -46,12 +46,12 @@ describe('planBoxes — composition', () => {
   });
 
   it('time in heading, right: one box "date time"', () => {
-    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'right'}, page);
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, heading: 'both', timePlacement: 'right'}, page);
     expect(plan.boxes.map(b => b.text)).toEqual([`${DATE} ${TIME}`]);
   });
 
   it('time in heading, below: one two-line box with two-line height', () => {
-    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, timeInHeading: true, timePlacement: 'below'}, page);
+    const plan = planBoxes(withTime, {...DEFAULT_SETTINGS, showTime: true, heading: 'both', timePlacement: 'below'}, page);
     expect(plan.boxes.map(b => b.text)).toEqual([`${DATE}\n${TIME}`]);
     const {rect} = plan.boxes[0];
     expect(rect.bottom - rect.top).toBe(r(128 + h(`${DATE}\n${TIME}`)) - 128);

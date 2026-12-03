@@ -32,7 +32,7 @@ describe('parseSettings', () => {
       clock: '12h',
       seconds: true,
       timePlacement: 'right',
-      timeInHeading: true,
+      heading: 'time',
       headingStyle: 4,
     };
     expect(parseSettings(all)).toEqual(all);
@@ -64,5 +64,37 @@ describe('parseSettings', () => {
     expect(parseSettings({month: 'short'}).month).toBe('short');
     expect(parseSettings({month: 'long'}).month).toBe('long');
     expect(parseSettings({month: 'Dec'}).month).toBe('number');
+  });
+
+  describe('heading (replaces timeInHeading)', () => {
+    it('defaults to date', () => {
+      expect(parseSettings({}).heading).toBe('date');
+    });
+
+    it('old timeInHeading: true becomes both', () => {
+      expect(parseSettings({timeInHeading: true}).heading).toBe('both');
+    });
+
+    it('old timeInHeading: false becomes date', () => {
+      expect(parseSettings({timeInHeading: false}).heading).toBe('date');
+    });
+
+    it('keeps every valid value', () => {
+      for (const h of ['none', 'date', 'time', 'both']) {
+        expect(parseSettings({heading: h}).heading).toBe(h);
+      }
+    });
+
+    it('a saved heading wins over an old timeInHeading', () => {
+      expect(parseSettings({heading: 'none', timeInHeading: true}).heading).toBe('none');
+    });
+
+    it('an invalid heading falls back to the old field', () => {
+      expect(parseSettings({heading: 'all', timeInHeading: true}).heading).toBe('both');
+    });
+
+    it('drops the old field', () => {
+      expect(parseSettings({timeInHeading: true})).not.toHaveProperty('timeInHeading');
+    });
   });
 });

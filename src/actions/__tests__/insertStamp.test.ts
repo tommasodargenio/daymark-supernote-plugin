@@ -63,7 +63,7 @@ describe('insertStamp', () => {
 
   it('two boxes are both inserted before any lasso', async () => {
     const {sdk, calls} = fakeSdk();
-    await insertStamp(deps(sdk, io({showTime: true, timeInHeading: false})));
+    await insertStamp(deps(sdk, io({showTime: true, heading: 'date'})));
     expect(calls.map(c => c[0])).toEqual([
       'getPageSize',
       'insertText',

@@ -158,8 +158,8 @@ export function SettingsScreen({
             <Toggle
               variant="button"
               label="In heading"
-              value={settings.timeInHeading}
-              onChange={timeInHeading => update({timeInHeading})}
+              value={settings.heading === 'both'}
+              onChange={on => update({heading: on ? 'both' : 'date'})}
             />
           </>
         )}

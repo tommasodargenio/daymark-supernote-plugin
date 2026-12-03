@@ -68,7 +68,7 @@ function boxTexts(stamp: Stamp, s: Settings): string[] {
   if (stamp.time === null) {
     return [stamp.date];
   }
-  if (s.timeInHeading) {
+  if (s.heading === 'both') {
     const joiner = s.timePlacement === 'right' ? ' ' : '\n';
     return [stamp.date + joiner + stamp.time];
   }
