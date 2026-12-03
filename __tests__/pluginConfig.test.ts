@@ -34,6 +34,11 @@ describe('release metadata', () => {
     expect(perms === undefined || perms.length === 0).toBe(true);
   });
 
+  it('release Android manifest requests no permissions', () => {
+    const manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    expect(manifest).not.toMatch(/uses-permission/);
+  });
+
   it('has an icon file', () => {
     expect(pluginConfig.iconPath).not.toBe('');
     expect(fs.existsSync(path.join(root, pluginConfig.iconPath))).toBe(true);
