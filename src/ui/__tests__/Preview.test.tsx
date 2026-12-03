@@ -78,6 +78,24 @@ describe('Preview', () => {
     expect(box.marginRight).toBeLessThanOrEqual(10);
   });
 
+  it('plain text by default', () => {
+    render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
+    const text = StyleSheet.flatten(screen.getByTestId('preview-text').props.style);
+    expect(text.fontWeight).not.toBe('bold');
+    expect(text.fontStyle).not.toBe('italic');
+  });
+
+  it('bold and italic apply to every box; size stays compact', () => {
+    render(<Preview settings={s({showTime: true, bold: true, italic: true, fontSize: 86})} now={now} />);
+    for (const id of ['preview-text', 'preview-text-1']) {
+      expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({
+        fontWeight: 'bold',
+        fontStyle: 'italic',
+        fontSize: 26,
+      });
+    }
+  });
+
   it('has no page map', () => {
     render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
     expect(screen.queryByTestId('map-page')).toBeNull();

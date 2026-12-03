@@ -1,13 +1,14 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {FileIO, loadSettings, saveSettings} from '../settings/store';
-import type {Settings} from '../settings/types';
+import {FONT_SIZES, Settings} from '../settings/types';
 import {Preview} from './Preview';
 import {closeView} from './ErrorView';
 import {PositionGrid} from './controls/PositionGrid';
 import {Segmented} from './controls/Segmented';
 import {Toggle} from './controls/Toggle';
 import {OptionRow} from './controls/OptionRow';
+import {StyleToggles} from './controls/StyleToggles';
 import {ui} from './theme';
 
 const systemNow = () => new Date();
@@ -135,6 +136,16 @@ export function SettingsScreen({
           value={settings.separator}
           onChange={separator => update({separator})}
         />
+      </OptionRow>
+
+      <OptionRow title="Text">
+        <Segmented
+          label="Size"
+          options={FONT_SIZES.map(size => ({value: size, label: String(size)}))}
+          value={settings.fontSize}
+          onChange={fontSize => update({fontSize})}
+        />
+        <StyleToggles bold={settings.bold} italic={settings.italic} onChange={update} />
       </OptionRow>
 
       <OptionRow title="Time">

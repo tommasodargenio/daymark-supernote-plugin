@@ -40,6 +40,8 @@ Sideloaded packages skip Supernote's review: only install files from a source yo
 | Year | 2026 · 26 | 2026 |
 | Month | number (12) · short (Dec) · long (December) | short |
 | Separator | `-` · `/` · space | `-` |
+| Size | 36 · 40 · 44 · 49 · 52 · 68 · 72 · 86 (the device's text box sizes) | 36 |
+| Font style | bold · italic (each on or off) | both off |
 | Time | on · off | off |
 | Clock | 24h (9:05) · 12h (9:05 AM) | 24h |
 | Seconds | on · off | off |
