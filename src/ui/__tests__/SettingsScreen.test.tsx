@@ -66,7 +66,6 @@ describe('SettingsScreen', () => {
     expect(screen.getByText('Clock')).toBeTruthy();
     expect(screen.getByRole('switch', {name: 'Seconds'})).toBeTruthy();
     expect(screen.getByText('Placement')).toBeTruthy();
-    expect(screen.getByRole('switch', {name: 'In heading'})).toBeTruthy();
   });
 
   it('time sub-options keep their values when Time is turned off and on again', async () => {
@@ -122,7 +121,7 @@ describe('SettingsScreen', () => {
     await press('button', '12h');
     await press('switch', 'Seconds');
     await press('button', 'Right');
-    await press('switch', 'In heading');
+    await press('button', 'Both');
     await press('button', 'Black');
     expect(saved(io)).toEqual({
       ...DEFAULT_SETTINGS,
@@ -133,7 +132,7 @@ describe('SettingsScreen', () => {
       clock: '12h',
       seconds: true,
       timePlacement: 'right',
-      timeInHeading: true,
+      heading: 'both',
       headingStyle: 1,
     });
   });
@@ -157,6 +156,44 @@ describe('SettingsScreen', () => {
     for (const name of ['12', 'Dec', 'December']) {
       expect(screen.getAllByRole('button', {name})).toHaveLength(1);
     }
+  });
+
+  it('heading choice: None and Date only while time is off', async () => {
+    await open(memoryIO());
+    const row = screen.getByTestId('option-row-Heading');
+    expect(row).toContainElement(screen.getByRole('button', {name: 'None'}));
+    expect(row).toContainElement(screen.getByRole('button', {name: 'Date'}));
+    expect(screen.queryByRole('button', {name: 'Both'})).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Time'})).toBeNull();
+  });
+
+  it('heading choice: Time and Both appear with the time, and save', async () => {
+    const io = memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true}));
+    await open(io);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'Time'}));
+    });
+    expect(saved(io).heading).toBe('time');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'Both'}));
+    });
+    expect(saved(io).heading).toBe('both');
+  });
+
+  it('time off with a saved Time/Both heading shows Date selected (what gets inserted)', async () => {
+    await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: false, heading: 'both'})));
+    expect(screen.getByRole('button', {name: 'Date'}).props.accessibilityState).toEqual({selected: true});
+  });
+
+  it('no heading hides the heading style', async () => {
+    const io = memoryIO();
+    await open(io);
+    expect(screen.getByText('Style')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', {name: 'None'}));
+    });
+    expect(saved(io).heading).toBe('none');
+    expect(screen.queryByText('Style')).toBeNull();
   });
 
   it('fits the date options on one row', async () => {

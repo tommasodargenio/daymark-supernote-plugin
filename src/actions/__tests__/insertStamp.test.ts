@@ -47,6 +47,40 @@ function io(settings?: Partial<Settings>, failRead = false): FileIO {
 const deps = (sdk: NoteSdk, fileIO: FileIO = io()) => ({sdk, io: fileIO, now: () => NOW});
 const plan = (s: Settings) => planBoxes(formatStamp(NOW, s), s, PAGE);
 
+describe('insertStamp — heading choice', () => {
+  it('none: inserts and selects, never touches the heading', async () => {
+    const {sdk, calls} = fakeSdk();
+    const s = {...DEFAULT_SETTINGS, heading: 'none' as const};
+    const p = plan(s);
+    expect(await insertStamp(deps(sdk, io(s)))).toEqual({ok: true});
+    expect(calls).toEqual([['getPageSize'], ['insertText', p.boxes[0]], ['lasso', p.selectRect]]);
+  });
+
+  it('none: a non-main layer is no problem (no heading call)', async () => {
+    const {sdk} = fakeSdk({
+      setHeading: async () => {
+        throw new SdkError(810, 'main layer only');
+      },
+    });
+    expect(await insertStamp(deps(sdk, io({heading: 'none'})))).toEqual({ok: true});
+  });
+
+  it('time: lassoes the time box for the heading, then selects both', async () => {
+    const {sdk, calls} = fakeSdk();
+    const s = {...DEFAULT_SETTINGS, showTime: true, heading: 'time' as const};
+    const p = plan(s);
+    await insertStamp(deps(sdk, io(s)));
+    expect(calls).toEqual([
+      ['getPageSize'],
+      ['insertText', p.boxes[0]],
+      ['insertText', p.boxes[1]],
+      ['lasso', p.headingRect],
+      ['setHeading', 2],
+      ['lasso', p.selectRect],
+    ]);
+  });
+});
+
 describe('insertStamp', () => {
   it('defaults: page size, insert date, lasso heading, set gray-white, lasso selection', async () => {
     const {sdk, calls} = fakeSdk();
@@ -63,7 +97,7 @@ describe('insertStamp', () => {
 
   it('two boxes are both inserted before any lasso', async () => {
     const {sdk, calls} = fakeSdk();
-    await insertStamp(deps(sdk, io({showTime: true, timeInHeading: false})));
+    await insertStamp(deps(sdk, io({showTime: true, heading: 'date'})));
     expect(calls.map(c => c[0])).toEqual([
       'getPageSize',
       'insertText',

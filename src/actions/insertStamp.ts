@@ -56,10 +56,12 @@ export async function insertStamp(deps: InsertDeps): Promise<InsertResult> {
     for (const box of plan.boxes) {
       await deps.sdk.insertText(box);
     }
-    step = 'lasso';
-    await deps.sdk.lasso(plan.headingRect);
-    step = 'heading';
-    await deps.sdk.setHeading(settings.headingStyle);
+    if (plan.headingRect) {
+      step = 'lasso';
+      await deps.sdk.lasso(plan.headingRect);
+      step = 'heading';
+      await deps.sdk.setHeading(settings.headingStyle);
+    }
     // Setting a title clears the lasso (spike Q3), so select the result again.
     step = 'select';
     await deps.sdk.lasso(plan.selectRect);
