@@ -9,6 +9,8 @@ export interface Settings {
   dateOrder: 'DMY' | 'MDY';
   yearDigits: 2 | 4;
   separator: '-' | '/' | ' ';
+  /** Month as a number (12) or an English name, short (Dec) or long (December). */
+  month: 'number' | 'short' | 'long';
   showTime: boolean;
   clock: '24h' | '12h';
   seconds: boolean;
@@ -23,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dateOrder: 'DMY',
   yearDigits: 4,
   separator: '-',
+  month: 'number',
   showTime: false,
   clock: '24h',
   seconds: false,

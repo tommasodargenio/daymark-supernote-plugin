@@ -101,6 +101,16 @@ export function SettingsScreen({
           onChange={yearDigits => update({yearDigits})}
         />
         <Segmented
+          label="Month"
+          options={[
+            {value: 'number', label: '12'},
+            {value: 'short', label: 'Dec'},
+            {value: 'long', label: 'December'},
+          ]}
+          value={settings.month}
+          onChange={month => update({month})}
+        />
+        <Segmented
           label="Separator"
           options={[
             {value: '-', label: '-'},
