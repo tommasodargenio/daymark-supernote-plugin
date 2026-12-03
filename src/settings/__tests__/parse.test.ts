@@ -1,5 +1,5 @@
 import {parseSettings} from '../parse';
-import {DEFAULT_SETTINGS} from '../types';
+import {DEFAULT_SETTINGS, FONT_SIZES} from '../types';
 
 describe('parseSettings', () => {
   it('undefined → defaults', () => {
@@ -34,6 +34,9 @@ describe('parseSettings', () => {
       timePlacement: 'right',
       heading: 'time',
       headingStyle: 4,
+      fontSize: 72,
+      bold: true,
+      italic: true,
     };
     expect(parseSettings(all)).toEqual(all);
   });
@@ -50,6 +53,29 @@ describe('parseSettings', () => {
     const out = parseSettings({position: 'MR', extra: 1});
     expect(out).toEqual({...DEFAULT_SETTINGS, position: 'MR', month: 'number'});
     expect(out).not.toHaveProperty('extra');
+  });
+
+  describe('text size and style', () => {
+    it('keeps every size the text box offers', () => {
+      for (const fontSize of FONT_SIZES) {
+        expect(parseSettings({fontSize}).fontSize).toBe(fontSize);
+      }
+    });
+
+    it('other sizes fall back to 36', () => {
+      for (const fontSize of [50, '36', 0, -1, 36.5, null]) {
+        expect(parseSettings({fontSize}).fontSize).toBe(36);
+      }
+    });
+
+    it('bold and italic must be real booleans', () => {
+      expect(parseSettings({bold: true, italic: true})).toMatchObject({bold: true, italic: true});
+      expect(parseSettings({bold: 1, italic: 'yes'})).toMatchObject({bold: false, italic: false});
+    });
+
+    it("older files without them keep today's look: 36, plain", () => {
+      expect(parseSettings({position: 'BR'})).toMatchObject({fontSize: 36, bold: false, italic: false});
+    });
   });
 
   it('booleans must be real booleans', () => {

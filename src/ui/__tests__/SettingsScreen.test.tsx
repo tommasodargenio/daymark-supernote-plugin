@@ -281,6 +281,57 @@ describe('SettingsScreen', () => {
     });
   });
 
+  describe('text size and style', () => {
+    it('Text row sits between Date and Time and offers the 8 device sizes', async () => {
+      await open(memoryIO());
+      const row = screen.getByTestId('option-row-Text');
+      for (const size of ['36', '40', '44', '49', '52', '68', '72', '86']) {
+        expect(row).toContainElement(screen.getByRole('button', {name: size}));
+      }
+      const json = JSON.stringify(screen.toJSON());
+      expect(json.indexOf('option-row-Date')).toBeLessThan(json.indexOf('option-row-Text'));
+      expect(json.indexOf('option-row-Text')).toBeLessThan(json.indexOf('option-row-Time'));
+    });
+
+    it('36 is selected on a fresh install; picking 72 saves it', async () => {
+      const io = memoryIO();
+      await open(io);
+      expect(screen.getByRole('button', {name: '36'}).props.accessibilityState).toEqual({selected: true});
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', {name: '72'}));
+      });
+      expect(saved(io).fontSize).toBe(72);
+    });
+
+    it('Bold and Italic switch independently, save, and show in the preview', async () => {
+      const io = memoryIO();
+      await open(io);
+      const row = screen.getByTestId('option-row-Text');
+      const bold = screen.getByRole('switch', {name: 'Bold'});
+      const italic = screen.getByRole('switch', {name: 'Italic'});
+      expect(row).toContainElement(bold);
+      expect(row).toContainElement(italic);
+      expect(row).toContainElement(screen.getByText('Font style'));
+      await act(async () => {
+        fireEvent.press(bold);
+      });
+      expect(saved(io)).toMatchObject({bold: true, italic: false});
+      await act(async () => {
+        fireEvent.press(screen.getByRole('switch', {name: 'Italic'}));
+      });
+      expect(saved(io)).toMatchObject({bold: true, italic: true});
+      expect(screen.getByRole('switch', {name: 'Bold'}).props.accessibilityState).toEqual({checked: true});
+      const text = StyleSheet.flatten(screen.getByTestId('preview-text').props.style);
+      expect(text).toMatchObject({fontWeight: 'bold', fontStyle: 'italic'});
+    });
+
+    it('the B and I buttons are drawn bold and italic', async () => {
+      await open(memoryIO());
+      expect(StyleSheet.flatten(screen.getByText('B').props.style).fontWeight).toBe('bold');
+      expect(StyleSheet.flatten(screen.getByText('I').props.style).fontStyle).toBe('italic');
+    });
+  });
+
   it('Close closes the view', async () => {
     await open(memoryIO());
     fireEvent.press(screen.getByText('Close'));

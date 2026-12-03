@@ -13,7 +13,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('snNoteSdk.insertText', () => {
   it('passes the text box with the fixed plain-text options', async () => {
     mocked(PluginNoteAPI.insertText).mockResolvedValue(ok());
-    await snNoteSdk.insertText({text: '02-12-2026', rect, fontSize: 36});
+    await snNoteSdk.insertText({text: '02-12-2026', rect, fontSize: 36, bold: false, italic: false});
     expect(PluginNoteAPI.insertText).toHaveBeenCalledWith({
       textContentFull: '02-12-2026',
       textRect: rect,
@@ -27,16 +27,24 @@ describe('snNoteSdk.insertText', () => {
     });
   });
 
+  it('passes size, bold and italic as the text box flags', async () => {
+    mocked(PluginNoteAPI.insertText).mockResolvedValue(ok());
+    await snNoteSdk.insertText({text: 'x', rect, fontSize: 86, bold: true, italic: true});
+    expect(PluginNoteAPI.insertText).toHaveBeenCalledWith(
+      expect.objectContaining({fontSize: 86, textBold: 1, textItalics: 1}),
+    );
+  });
+
   it('turns an SDK error response into SdkError with the same code', async () => {
     mocked(PluginNoteAPI.insertText).mockResolvedValue(fail(107, 'bad rect'));
-    await expect(snNoteSdk.insertText({text: 'x', rect, fontSize: 36})).rejects.toEqual(
+    await expect(snNoteSdk.insertText({text: 'x', rect, fontSize: 36, bold: false, italic: false})).rejects.toEqual(
       new SdkError(107, 'bad rect'),
     );
   });
 
   it('treats a missing response as an error', async () => {
     mocked(PluginNoteAPI.insertText).mockResolvedValue(undefined);
-    await expect(snNoteSdk.insertText({text: 'x', rect, fontSize: 36})).rejects.toBeInstanceOf(SdkError);
+    await expect(snNoteSdk.insertText({text: 'x', rect, fontSize: 36, bold: false, italic: false})).rejects.toBeInstanceOf(SdkError);
   });
 });
 

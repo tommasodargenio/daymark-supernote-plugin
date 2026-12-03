@@ -5,6 +5,10 @@ export type HeadingStyle = 1 | 2 | 3 | 4;
 
 export type HeadingScope = 'none' | 'date' | 'time' | 'both';
 
+/** The sizes the device's own text box offers. */
+export const FONT_SIZES = [36, 40, 44, 49, 52, 68, 72, 86] as const;
+export type FontSize = (typeof FONT_SIZES)[number];
+
 export interface Settings {
   version: 1;
   position: Position;
@@ -20,6 +24,10 @@ export interface Settings {
   /** Which part becomes the heading. 'both' = date and time in one box. */
   heading: HeadingScope;
   headingStyle: HeadingStyle;
+  /** Shared by the date and time boxes. */
+  fontSize: FontSize;
+  bold: boolean;
+  italic: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,4 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timePlacement: 'right',
   heading: 'date',
   headingStyle: 2,
+  fontSize: 36,
+  bold: false,
+  italic: false,
 };

@@ -51,6 +51,8 @@ export function Preview({
           const textStyle: TextStyle = {
             ...styles.text,
             color: heading ? color : '#000',
+            fontWeight: settings.bold ? 'bold' : 'normal',
+            fontStyle: settings.italic ? 'italic' : 'normal',
           };
           return (
             <View key={i} testID={`preview-box-${i}`} style={boxStyle}>
