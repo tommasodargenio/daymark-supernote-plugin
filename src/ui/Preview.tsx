@@ -71,13 +71,13 @@ const styles = StyleSheet.create({
   wrap: {},
   label: {fontSize: 28, color: '#000', marginBottom: 6},
   sample: {alignItems: 'flex-start'},
-  row: {flexDirection: 'row'},
+  row: {flexDirection: 'row', flexWrap: 'wrap'},
   column: {flexDirection: 'column'},
   box: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     marginRight: 12,
     marginBottom: 12,
   },
-  text: {fontSize: 36},
+  text: {fontSize: 30},
 });

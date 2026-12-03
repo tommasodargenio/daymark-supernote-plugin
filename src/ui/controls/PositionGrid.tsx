@@ -14,12 +14,15 @@ const ROWS: Position[][] = [
 export function PositionGrid(props: {
   value: Position;
   onChange(p: Position): void;
+  /** Off when the screen draws the "Position" title itself. */
+  showTitle?: boolean;
 }): React.JSX.Element {
   const drag = props.value === 'DRAG';
+  const showTitle = props.showTitle ?? true;
   return (
     <View style={ui.row}>
-      <Text style={[ui.label, styles.title]}>Position</Text>
-      <View style={styles.side}>
+      {showTitle && <Text style={[ui.label, styles.title]}>Position</Text>}
+      <View testID="position-side" style={styles.side}>
         <View style={styles.page}>
           {ROWS.map(row => (
             <View key={row.join()} style={styles.gridRow}>
@@ -53,7 +56,7 @@ export function PositionGrid(props: {
 
 const styles = StyleSheet.create({
   title: {fontWeight: 'bold'},
-  side: {flexDirection: 'row', alignItems: 'flex-start'},
+  side: {flexDirection: 'row', alignItems: 'center'},
   page: {borderWidth: 3, borderColor: '#000', padding: 4, marginRight: 40},
   gridRow: {flexDirection: 'row'},
   cell: {

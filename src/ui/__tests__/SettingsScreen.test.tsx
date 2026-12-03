@@ -239,7 +239,28 @@ describe('SettingsScreen', () => {
       expect(top).toContainElement(screen.getByTestId('cell-TL'));
       expect(frame).toContainElement(screen.getByTestId('preview-text'));
       expect(StyleSheet.flatten(frame.props.style).borderWidth).toBe(3);
-      expect(StyleSheet.flatten(top.props.style).flexWrap).toBe('wrap');
+    });
+
+    it('grid, Let me drag and preview share one centred line; the preview fills the rest', async () => {
+      await open(memoryIO());
+      const top = StyleSheet.flatten(screen.getByTestId('settings-top').props.style);
+      expect(top).toMatchObject({flexDirection: 'row', alignItems: 'center'});
+      expect(top.flexWrap).not.toBe('wrap');
+      expect(StyleSheet.flatten(screen.getByTestId('position-side').props.style).alignItems).toBe('center');
+      expect(StyleSheet.flatten(screen.getByTestId('preview-frame').props.style)).toMatchObject({flex: 1, minWidth: 0});
+      expect(screen.getAllByText('Position')).toHaveLength(1);
+    });
+
+    it('a long date and time wrap inside the preview, never past it', async () => {
+      await open(memoryIO(JSON.stringify({...DEFAULT_SETTINGS, showTime: true, timePlacement: 'right'})));
+      expect(StyleSheet.flatten(screen.getByTestId('preview-sample').props.style).flexWrap).toBe('wrap');
+    });
+
+    it('title and Close are centred on the header line', async () => {
+      await open(memoryIO());
+      expect(StyleSheet.flatten(screen.getByTestId('settings-header').props.style).alignItems).toBe('center');
+      expect(StyleSheet.flatten(screen.getByText('Daymark settings').props.style).includeFontPadding).toBe(false);
+      expect(StyleSheet.flatten(screen.getByText('Close').props.style).includeFontPadding).toBe(false);
     });
 
     it('the top section comes before the Date options', async () => {

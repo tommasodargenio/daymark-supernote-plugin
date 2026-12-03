@@ -66,6 +66,11 @@ describe('Preview', () => {
     expect(screen.queryByTestId('preview-box-1')).toBeNull();
   });
 
+  it('preview text is compact (smaller than the inserted 36)', () => {
+    render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
+    expect(StyleSheet.flatten(screen.getByTestId('preview-text').props.style).fontSize).toBeLessThanOrEqual(30);
+  });
+
   it('has no page map', () => {
     render(<Preview settings={DEFAULT_SETTINGS} now={now} />);
     expect(screen.queryByTestId('map-page')).toBeNull();

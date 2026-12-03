@@ -79,13 +79,15 @@ export function SettingsScreen({
           accessibilityRole="button"
           style={styles.close}
           onPress={closeView}>
-          <Text style={ui.optionText}>Close</Text>
+          <Text style={[ui.optionText, styles.noPad]}>Close</Text>
         </Pressable>
       </View>
       {saveFailed && <Text style={styles.error}>Couldn't save settings</Text>}
 
+      <Text style={[ui.label, styles.bold]}>Position</Text>
       <View testID="settings-top" style={styles.top}>
         <PositionGrid
+          showTitle={false}
           value={settings.position}
           onChange={position => update({position})}
         />
@@ -221,11 +223,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  title: {fontSize: 36, fontWeight: 'bold', color: '#000'},
-  top: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start'},
+  title: {fontSize: 36, fontWeight: 'bold', color: '#000', includeFontPadding: false},
+  noPad: {includeFontPadding: false},
+  bold: {fontWeight: 'bold'},
+  // One line: the preview takes what the grid leaves and wraps its own boxes when long.
+  top: {flexDirection: 'row', alignItems: 'center'},
   frame: {
-    flexGrow: 1,
-    minWidth: 360,
+    flex: 1,
+    minWidth: 0,
     borderWidth: 3,
     borderColor: '#000',
     padding: 16,
@@ -243,7 +248,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#000',
     paddingHorizontal: 40,
-    paddingVertical: 16,
     minHeight: 56,
+    justifyContent: 'center',
   },
 });
