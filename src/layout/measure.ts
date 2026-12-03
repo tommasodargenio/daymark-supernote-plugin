@@ -7,13 +7,25 @@ export const CHAR_WIDTH_FACTOR = 0.55;
 export const LINE_HEIGHT_FACTOR = 1.4;
 /** Inner padding of a text box, each side, in px. */
 export const BOX_PADDING = 18;
+// Not yet calibrated on device: generous so bold/italic text never wraps inside its box.
+/** Bold glyphs are this much wider. */
+export const BOLD_WIDTH_FACTOR = 1.08;
+/** Italic slant sticks out past the last glyph by this fraction of fontSize. */
+export const ITALIC_OVERHANG = 0.25;
+
+export interface TextStyle {
+  bold?: boolean;
+  italic?: boolean;
+}
 
 /** Estimated text box size; the SDK offers no text metrics. Lines split on '\n'. */
-export function measureText(text: string, fontSize: number): Size {
+export function measureText(text: string, fontSize: number, style: TextStyle = {}): Size {
   const lines = text.split('\n');
   const longest = Math.max(...lines.map(l => l.length));
+  const glyphs = longest * fontSize * CHAR_WIDTH_FACTOR * (style.bold ? BOLD_WIDTH_FACTOR : 1);
+  const overhang = style.italic ? ITALIC_OVERHANG * fontSize : 0;
   return {
-    width: longest * fontSize * CHAR_WIDTH_FACTOR + 2 * BOX_PADDING,
+    width: glyphs + overhang + 2 * BOX_PADDING,
     height: lines.length * fontSize * LINE_HEIGHT_FACTOR + 2 * BOX_PADDING,
   };
 }

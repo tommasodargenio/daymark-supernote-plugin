@@ -1,6 +1,6 @@
 import {formatStamp} from '../../format/formatStamp';
 import {measureText} from '../measure';
-import {FONT_SIZE, GAP, LASSO_PAD, planBoxes} from '../planBoxes';
+import {GAP, LASSO_PAD, planBoxes} from '../planBoxes';
 import {DEFAULT_SETTINGS, Position, Settings} from '../../settings/types';
 import type {Rect} from '../../sdk/noteSdk';
 
@@ -10,8 +10,8 @@ const TIME = '09:05';
 const dateOnly = {date: DATE, time: null};
 const withTime = {date: DATE, time: TIME};
 
-const w = (t: string) => measureText(t, FONT_SIZE).width;
-const h = (t: string) => measureText(t, FONT_SIZE).height;
+const w = (t: string) => measureText(t, DEFAULT_SETTINGS.fontSize).width;
+const h = (t: string) => measureText(t, DEFAULT_SETTINGS.fontSize).height;
 const r = Math.round;
 
 const twoBoxes = (over: Partial<Settings>): Settings => ({
@@ -39,7 +39,7 @@ describe('planBoxes — composition', () => {
   it('date only (defaults, TL): one box at the 5% margins, measured size', () => {
     const plan = planBoxes(dateOnly, DEFAULT_SETTINGS, page);
     expect(plan.boxes).toEqual([
-      {text: DATE, fontSize: 36, rect: {left: 96, top: 128, right: r(96 + w(DATE)), bottom: r(128 + h(DATE))}},
+      {text: DATE, fontSize: 36, bold: false, italic: false, rect: {left: 96, top: 128, right: r(96 + w(DATE)), bottom: r(128 + h(DATE))}},
     ]);
     expect(plan.headingRect).toEqual(pad(plan.boxes[0].rect));
     expect(plan.selectRect).toEqual(pad(plan.boxes[0].rect));
@@ -154,6 +154,45 @@ describe('planBoxes — page sizes', () => {
 
 const overlaps = (a: Rect, b: Rect) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+describe('planBoxes — text size and style', () => {
+  it('boxes carry the chosen size, bold and italic', () => {
+    const plan = planBoxes(withTime, twoBoxes({fontSize: 68, bold: true, italic: true}), page);
+    for (const b of plan.boxes) {
+      expect(b).toMatchObject({fontSize: 68, bold: true, italic: true});
+    }
+  });
+
+  it('box rects are measured at the chosen size and style', () => {
+    const s = {...DEFAULT_SETTINGS, fontSize: 86 as const, bold: true, italic: true};
+    const {rect} = planBoxes(dateOnly, s, page).boxes[0];
+    const m = measureText(DATE, 86, {bold: true, italic: true});
+    expect(rect.right - rect.left).toBe(r(96 + m.width) - 96);
+    expect(rect.bottom - rect.top).toBe(r(128 + m.height) - 128);
+  });
+
+  it('bigger text: bigger heading and selection lassos', () => {
+    const small = planBoxes(dateOnly, DEFAULT_SETTINGS, page);
+    const big = planBoxes(dateOnly, {...DEFAULT_SETTINGS, fontSize: 86}, page);
+    expect(big.selectRect.right - big.selectRect.left).toBeGreaterThan(small.selectRect.right - small.selectRect.left);
+    expect(big.headingRect!.bottom - big.headingRect!.top).toBeGreaterThan(small.headingRect!.bottom - small.headingRect!.top);
+  });
+
+  it('86 bold italic, long month, 12h seconds on the right stays on the page in every corner', () => {
+    const s: Settings = {...DEFAULT_SETTINGS, fontSize: 86, bold: true, italic: true, month: 'long',
+      showTime: true, clock: '12h', seconds: true, timePlacement: 'right'};
+    const stamp = formatStamp(new Date(2026, 8, 30, 12, 59, 59), s);
+    for (const position of ['TL', 'TR', 'BL', 'BR', 'C'] as Position[]) {
+      const plan = planBoxes(stamp, {...s, position}, page);
+      for (const box of [...plan.boxes.map(b => b.rect), plan.headingRect!, plan.selectRect]) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(page.width);
+        expect(box.bottom).toBeLessThanOrEqual(page.height);
+      }
+    }
+  });
+});
 
 describe('planBoxes — what becomes the heading', () => {
   it('none, time off: one box, no heading', () => {

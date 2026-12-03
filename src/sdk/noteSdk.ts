@@ -14,6 +14,8 @@ export interface TextBoxSpec {
   text: string;
   rect: Rect;
   fontSize: number;
+  bold: boolean;
+  italic: boolean;
 }
 
 export type HeadingStyleCode = 1 | 2 | 3 | 4;

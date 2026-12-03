@@ -3,7 +3,6 @@ import type {Stamp} from '../format/formatStamp';
 import type {Position, Settings} from '../settings/types';
 import {measureText} from './measure';
 
-export const FONT_SIZE = 36;
 /** Distance from the page edges, as a fraction of page width (x) / height (y). */
 export const MARGIN_RATIO = 0.05;
 /** Space between the date box and a separate time box, px. */
@@ -81,7 +80,8 @@ function boxTexts(stamp: Stamp, s: Settings): string[] {
 /** Where the stamp's text boxes go on the page and what to lasso. Pure; page pixels. */
 export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
   const texts = boxTexts(stamp, s);
-  const sizes = texts.map(t => measureText(t, FONT_SIZE));
+  const style = {bold: s.bold, italic: s.italic};
+  const sizes = texts.map(t => measureText(t, s.fontSize, style));
   const right = s.timePlacement === 'right';
 
   // Offsets of each box inside the group, and the group size.
@@ -101,7 +101,9 @@ export function planBoxes(stamp: Stamp, s: Settings, page: Size): BoxPlan {
 
   const boxes: TextBoxSpec[] = texts.map((text, i) => ({
     text,
-    fontSize: FONT_SIZE,
+    fontSize: s.fontSize,
+    bold: s.bold,
+    italic: s.italic,
     rect: rect(x + offsets[i].x, y + offsets[i].y, sizes[i]),
   }));
 

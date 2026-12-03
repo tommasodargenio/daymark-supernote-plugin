@@ -108,6 +108,12 @@ describe('insertStamp', () => {
     ]);
   });
 
+  it('inserts at the saved size, bold and italic', async () => {
+    const {sdk, calls} = fakeSdk();
+    await insertStamp(deps(sdk, io({fontSize: 72, bold: true, italic: true})));
+    expect(calls.find(c => c[0] === 'insertText')![1]).toMatchObject({fontSize: 72, bold: true, italic: true});
+  });
+
   it('uses the saved heading style', async () => {
     const {sdk, calls} = fakeSdk();
     await insertStamp(deps(sdk, io({headingStyle: 4})));
