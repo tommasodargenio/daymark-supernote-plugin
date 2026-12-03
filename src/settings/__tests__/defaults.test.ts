@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS} from '../types';
+import {DEFAULT_SETTINGS, FONT_SIZES} from '../types';
 import {formatStamp} from '../../format/formatStamp';
 
 describe('first-run defaults', () => {
@@ -17,6 +17,14 @@ describe('first-run defaults', () => {
 
   it('time, once switched on: 24h, no seconds, right of the date', () => {
     expect(DEFAULT_SETTINGS).toMatchObject({clock: '24h', seconds: false, timePlacement: 'right'});
+  });
+
+  it('text: size 36, not bold, not italic', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({fontSize: 36, bold: false, italic: false});
+  });
+
+  it('sizes are the ones the device text box offers', () => {
+    expect(FONT_SIZES).toEqual([36, 40, 44, 49, 52, 68, 72, 86]);
   });
 
   it('first insert reads like 3-Dec-2026', () => {

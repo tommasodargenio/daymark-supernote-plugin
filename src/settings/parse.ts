@@ -1,4 +1,4 @@
-import {DEFAULT_SETTINGS, Settings} from './types';
+import {DEFAULT_SETTINGS, FONT_SIZES, Settings} from './types';
 
 type Field = Exclude<keyof Settings, 'version'>;
 
@@ -15,6 +15,9 @@ const ALLOWED: {[K in Field]: readonly Settings[K][]} = {
   timePlacement: ['below', 'right'],
   heading: ['none', 'date', 'time', 'both'],
   headingStyle: [1, 2, 3, 4],
+  fontSize: FONT_SIZES,
+  bold: [true, false],
+  italic: [true, false],
 };
 
 /** Validates untrusted JSON field by field. Never throws. */
