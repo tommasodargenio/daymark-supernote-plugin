@@ -22,6 +22,44 @@ describe('registerPlugin', () => {
     );
     expect(PluginManager.registerButtonListener).toHaveBeenCalled();
   });
+
+  it('registers the config button; tapping it opens the settings screen', async () => {
+    setMode('error');
+    await registerPlugin();
+    expect(PluginManager.registerConfigButton).toHaveBeenCalled();
+    const listener = mocked(PluginManager.registerConfigButtonListener).mock.calls[0][0];
+    await listener.onClick();
+    expect(getMode()).toBe('settings');
+    expect(PluginManager.showPluginView).toHaveBeenCalled();
+  });
+
+  it('a failing config button registration still resolves', async () => {
+    mocked(PluginManager.registerConfigButton).mockRejectedValueOnce(new Error('no'));
+    await expect(registerPlugin()).resolves.toBeUndefined();
+    expect(PluginManager.registerButton).toHaveBeenCalled();
+  });
+
+  it('the insert button is registered even if the config button listener throws', async () => {
+    mocked(PluginManager.registerConfigButtonListener).mockImplementationOnce(() => {
+      throw new Error('old firmware');
+    });
+    await expect(registerPlugin()).resolves.toBeUndefined();
+    expect(PluginManager.registerButton).toHaveBeenCalled();
+  });
+
+  it('the insert button does not wait for the config button', async () => {
+    mocked(PluginManager.registerConfigButton).mockReturnValueOnce(new Promise(() => undefined));
+    registerPlugin();
+    await Promise.resolve();
+    expect(PluginManager.registerButton).toHaveBeenCalled();
+  });
+
+  it('a failing showPluginView on config tap never rejects', async () => {
+    await registerPlugin();
+    mocked(PluginManager.showPluginView).mockRejectedValueOnce(new Error('no'));
+    const listener = mocked(PluginManager.registerConfigButtonListener).mock.calls[0][0];
+    await expect(listener.onClick()).resolves.toBeUndefined();
+  });
 });
 
 describe('onButtonPress', () => {
@@ -65,7 +103,7 @@ describe('onButtonPress', () => {
     setLastError('old');
     setMode('error');
     await onButtonPress({id: INSERT_BUTTON_ID}, async () => ({ok: true}));
-    expect(getMode()).toBe('settings');
+    expect(getMode()).toBe('closed');
     expect(getLastError()).toBeNull();
   });
 });
