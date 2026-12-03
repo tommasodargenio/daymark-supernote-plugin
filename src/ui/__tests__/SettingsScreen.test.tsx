@@ -1,9 +1,11 @@
 import React from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react-native';
+import {StyleSheet} from 'react-native';
 import {PluginManager} from 'sn-plugin-lib';
 import {SettingsScreen} from '../SettingsScreen';
 import type {FileIO} from '../../settings/store';
 import {DEFAULT_SETTINGS} from '../../settings/types';
+import {ui} from '../theme';
 
 function memoryIO(initial?: string): FileIO & {files: Map<string, string>} {
   const files = new Map<string, string>();
@@ -208,6 +210,51 @@ describe('SettingsScreen', () => {
     const row = screen.getByTestId('option-row-Time');
     expect(row).toContainElement(screen.getByRole('switch', {name: 'Time'}));
     expect(screen.queryByText('Clock')).toBeNull();
+  });
+
+  describe('layout', () => {
+    it('Close sits on the title line, after the title', async () => {
+      await open(memoryIO());
+      const header = screen.getByTestId('settings-header');
+      expect(header).toContainElement(screen.getByText('Daymark settings'));
+      expect(header).toContainElement(screen.getByRole('button', {name: 'Close'}));
+      const kids = React.Children.toArray(header.props.children) as React.ReactElement[];
+      expect((kids[kids.length - 1].props as {accessibilityRole?: string}).accessibilityRole).toBe('button');
+      expect(StyleSheet.flatten(header.props.style)).toMatchObject({
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+      });
+    });
+
+    it('there is only one Close', async () => {
+      await open(memoryIO());
+      expect(screen.getAllByText('Close')).toHaveLength(1);
+    });
+
+    it('the preview is boxed in the top section, with the position grid', async () => {
+      await open(memoryIO());
+      const top = screen.getByTestId('settings-top');
+      const frame = screen.getByTestId('preview-frame');
+      expect(top).toContainElement(frame);
+      expect(top).toContainElement(screen.getByTestId('cell-TL'));
+      expect(frame).toContainElement(screen.getByTestId('preview-text'));
+      expect(StyleSheet.flatten(frame.props.style).borderWidth).toBe(3);
+      expect(StyleSheet.flatten(top.props.style).flexWrap).toBe('wrap');
+    });
+
+    it('the top section comes before the Date options', async () => {
+      await open(memoryIO());
+      const json = JSON.stringify(screen.toJSON());
+      expect(json.indexOf('preview-frame')).toBeGreaterThan(-1);
+      expect(json.indexOf('preview-frame')).toBeLessThan(json.indexOf('option-row-Date'));
+    });
+
+    it('tighter spacing keeps e-ink touch targets and text sizes', () => {
+      expect(ui.option.minHeight).toBeGreaterThanOrEqual(56);
+      expect(ui.optionText.fontSize).toBeGreaterThanOrEqual(28);
+      expect(ui.label.fontSize).toBeGreaterThanOrEqual(28);
+      expect(ui.row.marginBottom).toBeLessThanOrEqual(10);
+    });
   });
 
   it('Close closes the view', async () => {

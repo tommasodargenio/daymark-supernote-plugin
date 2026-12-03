@@ -15,7 +15,7 @@ export function OptionRow({title, children}: {title: string; children: React.Rea
 }
 
 const styles = StyleSheet.create({
-  group: {marginBottom: 12, borderTopWidth: 2, borderTopColor: '#888', paddingTop: 12},
+  group: {marginBottom: 8, borderTopWidth: 2, borderTopColor: '#888', paddingTop: 8},
   title: {...ui.label, fontWeight: 'bold'},
   columns: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start'},
 });

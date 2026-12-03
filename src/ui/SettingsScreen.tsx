@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {FileIO, loadSettings, saveSettings} from '../settings/store';
 import type {Settings} from '../settings/types';
 import {Preview} from './Preview';
@@ -73,13 +73,26 @@ export function SettingsScreen({
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Daymark settings</Text>
+      <View testID="settings-header" style={styles.header}>
+        <Text style={styles.title}>Daymark settings</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.close}
+          onPress={closeView}>
+          <Text style={ui.optionText}>Close</Text>
+        </Pressable>
+      </View>
       {saveFailed && <Text style={styles.error}>Couldn't save settings</Text>}
 
-      <PositionGrid
-        value={settings.position}
-        onChange={position => update({position})}
-      />
+      <View testID="settings-top" style={styles.top}>
+        <PositionGrid
+          value={settings.position}
+          onChange={position => update({position})}
+        />
+        <View testID="preview-frame" style={styles.frame}>
+          <Preview settings={settings} now={time} />
+        </View>
+      </View>
 
       <OptionRow title="Date">
         <Segmented
@@ -194,34 +207,39 @@ export function SettingsScreen({
           />
         )}
       </OptionRow>
-
-      <Preview settings={settings} now={time} />
-
-      <Pressable
-        accessibilityRole="button"
-        style={styles.close}
-        onPress={closeView}>
-        <Text style={ui.optionText}>Close</Text>
-      </Pressable>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: '#fff'},
-  content: {padding: 40},
+  content: {padding: 32},
   loading: {padding: 48},
-  title: {fontSize: 36, fontWeight: 'bold', color: '#000', marginBottom: 20},
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  title: {fontSize: 36, fontWeight: 'bold', color: '#000'},
+  top: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start'},
+  frame: {
+    flexGrow: 1,
+    minWidth: 360,
+    borderWidth: 3,
+    borderColor: '#000',
+    padding: 16,
+    marginBottom: 10,
+  },
   error: {
     fontSize: 28,
     color: '#000',
     borderWidth: 3,
     borderColor: '#000',
     padding: 16,
-    marginBottom: 28,
+    marginBottom: 12,
   },
   close: {
-    alignSelf: 'flex-start',
     borderWidth: 3,
     borderColor: '#000',
     paddingHorizontal: 40,

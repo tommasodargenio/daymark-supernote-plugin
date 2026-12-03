@@ -68,9 +68,9 @@ export function Preview({
 }
 
 const styles = StyleSheet.create({
-  wrap: {marginBottom: 28},
-  label: {fontSize: 28, color: '#000', marginBottom: 10},
-  sample: {alignItems: 'flex-start', marginBottom: 20},
+  wrap: {},
+  label: {fontSize: 28, color: '#000', marginBottom: 6},
+  sample: {alignItems: 'flex-start'},
   row: {flexDirection: 'row'},
   column: {flexDirection: 'column'},
   box: {
