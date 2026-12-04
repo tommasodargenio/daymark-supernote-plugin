@@ -41,7 +41,7 @@ describe('measureText', () => {
     expect(measureText('a\nb', 52, {bold: true, italic: true}).height).toBe(measureText('a\nb', 52).height);
   });
 
-  it('starting guesses for bold and italic (tuned on device)', () => {
+  it('bold and italic factors (checked on a Manta at 36 and 86)', () => {
     expect([BOLD_WIDTH_FACTOR, ITALIC_OVERHANG]).toEqual([1.08, 0.25]);
   });
 

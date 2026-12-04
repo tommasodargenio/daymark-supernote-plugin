@@ -7,7 +7,7 @@ export const CHAR_WIDTH_FACTOR = 0.55;
 export const LINE_HEIGHT_FACTOR = 1.4;
 /** Inner padding of a text box, each side, in px. */
 export const BOX_PADDING = 18;
-// Not yet calibrated on device: generous so bold/italic text never wraps inside its box.
+// Checked on a Manta at sizes 36 and 86 with bold + italic (2026-12-03): no wrapping, lassos cover the box.
 /** Bold glyphs are this much wider. */
 export const BOLD_WIDTH_FACTOR = 1.08;
 /** Italic slant sticks out past the last glyph by this fraction of fontSize. */

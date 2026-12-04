@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text, TextStyle, View} from 'react-native';
 import {ui} from '../theme';
 
 /** "Font style" column: independent B (bold) and I (italic) switches, each drawn in its own style. */
@@ -8,13 +8,13 @@ export function StyleToggles(props: {
   italic: boolean;
   onChange(patch: {bold?: boolean; italic?: boolean}): void;
 }): React.JSX.Element {
-  const button = (name: 'Bold' | 'Italic', glyph: string, on: boolean, look: object, patch: () => void) => (
+  const button = (name: 'Bold' | 'Italic', glyph: string, on: boolean, look: TextStyle, onPress: () => void) => (
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={name}
       accessibilityState={{checked: on}}
       style={[ui.option, on && ui.selected]}
-      onPress={patch}>
+      onPress={onPress}>
       <Text style={[ui.optionText, look, on && ui.selectedText]}>{glyph}</Text>
     </Pressable>
   );

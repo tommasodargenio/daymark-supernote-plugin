@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
 import {ui} from '../theme';
 
 /**
@@ -11,10 +11,12 @@ export function Toggle(props: {
   value: boolean;
   onChange(v: boolean): void;
   variant?: 'checkbox' | 'button';
+  /** Extra style for the button variant's column. */
+  style?: StyleProp<ViewStyle>;
 }): React.JSX.Element {
   if (props.variant === 'button') {
     return (
-      <View style={ui.row}>
+      <View testID={`toggle-${props.label}`} style={[ui.row, props.style]}>
         <Text style={ui.label}>{props.label}</Text>
         <Pressable
           accessibilityRole="switch"

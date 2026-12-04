@@ -46,6 +46,7 @@ export function PositionGrid(props: {
         <Toggle
           variant="button"
           label="Let me drag"
+          style={styles.centred}
           value={drag}
           onChange={on => props.onChange(on ? 'DRAG' : 'TL')}
         />
@@ -59,6 +60,8 @@ const styles = StyleSheet.create({
   side: {flexDirection: 'row', alignItems: 'center'},
   page: {borderWidth: 3, borderColor: '#000', padding: 4, marginRight: 24},
   inline: {marginRight: 0},
+  // No bottom margin, so it centres on the grid.
+  centred: {marginBottom: 0},
   gridRow: {flexDirection: 'row'},
   cell: {
     width: 56,

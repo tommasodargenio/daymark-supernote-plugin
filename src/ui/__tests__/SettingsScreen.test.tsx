@@ -1,5 +1,5 @@
 import React from 'react';
-import {act, fireEvent, render, screen} from '@testing-library/react-native';
+import {act, fireEvent, render, screen, within} from '@testing-library/react-native';
 import {StyleSheet} from 'react-native';
 import {PluginManager} from 'sn-plugin-lib';
 import {SettingsScreen} from '../SettingsScreen';
@@ -218,8 +218,8 @@ describe('SettingsScreen', () => {
       const header = screen.getByTestId('settings-header');
       expect(header).toContainElement(screen.getByText('Daymark settings'));
       expect(header).toContainElement(screen.getByRole('button', {name: 'Close'}));
-      const kids = React.Children.toArray(header.props.children) as React.ReactElement[];
-      expect((kids[kids.length - 1].props as {accessibilityRole?: string}).accessibilityRole).toBe('button');
+      const texts = within(header).getAllByText(/^(Daymark settings|Close)$/).map(t => t.props.children);
+      expect(texts).toEqual(['Daymark settings', 'Close']);
       expect(StyleSheet.flatten(header.props.style)).toMatchObject({
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -249,6 +249,8 @@ describe('SettingsScreen', () => {
       expect(StyleSheet.flatten(screen.getByTestId('position-side').props.style).alignItems).toBe('center');
       expect(StyleSheet.flatten(screen.getByTestId('preview-frame').props.style)).toMatchObject({flex: 1, minWidth: 0});
       expect(screen.getAllByText('Position')).toHaveLength(1);
+      // No bottom margin on Let me drag, or it sits off centre next to the grid.
+      expect(StyleSheet.flatten(screen.getByTestId('toggle-Let me drag').props.style).marginBottom).toBe(0);
       // Let me drag already ends with its own gap: no second one before the preview.
       expect(StyleSheet.flatten(screen.getByTestId('position-grid').props.style).marginRight).toBe(0);
       expect(StyleSheet.flatten(screen.getByTestId('preview-frame').props.style).padding).toBeLessThanOrEqual(12);
