@@ -21,7 +21,7 @@ export const HEADING_LOOK: Record<HeadingStyle, ViewStyle & {color: string}> = {
 
 /**
  * Live preview built from the same formatStamp + planBoxes as the insert, so it can't drift.
- * Shows the boxes full size, as they will read on the page.
+ * A compact sample: real text, split and heading style; the size is not to scale.
  */
 export function Preview({
   settings,
@@ -35,7 +35,7 @@ export function Preview({
   const {color, ...headingBox} = HEADING_LOOK[settings.headingStyle];
 
   return (
-    <View style={styles.wrap}>
+    <View>
       <Text style={styles.label}>Preview</Text>
       <View
         testID="preview-sample"
@@ -70,7 +70,6 @@ export function Preview({
 }
 
 const styles = StyleSheet.create({
-  wrap: {},
   label: {fontSize: 28, color: '#000', marginBottom: 6},
   sample: {alignItems: 'flex-start'},
   row: {flexDirection: 'row', flexWrap: 'wrap'},

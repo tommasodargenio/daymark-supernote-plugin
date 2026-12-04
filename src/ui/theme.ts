@@ -1,6 +1,6 @@
 import {StyleSheet} from 'react-native';
 
-/** E-ink: black, white and gray only; touch targets ≥ 48px; text ≥ 28px; no animation. */
+/** E-ink: black, white and gray only; touch targets ≥ 56px; text ≥ 28px (the preview sample is exempt); no animation. */
 export const ui = StyleSheet.create({
   row: {marginBottom: 10, marginRight: 40},
   label: {fontSize: 28, color: '#000', marginBottom: 6},

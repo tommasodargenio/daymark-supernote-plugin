@@ -36,7 +36,7 @@ Sideloaded packages skip Supernote's review: only install files from a source yo
 | Setting | Options | Default |
 |---|---|---|
 | Position | 9-point grid (corners, edges, centre) or "Let me drag" (centre, then move it) | top left |
-| Order | day first (2-12-2026) · month first (12-2-2026) | day first |
+| Order | DD-MM (2-12-2026) · MM-DD (12-2-2026) | DD-MM |
 | Year | 2026 · 26 | 2026 |
 | Month | number (12) · short (Dec) · long (December) | short |
 | Separator | `-` · `/` · space | `-` |
@@ -49,7 +49,7 @@ Sideloaded packages skip Supernote's review: only install files from a source yo
 | Heading on | none · date · time · both (one box with date and time) | date |
 | Style | black · gray-white · gray-black · shadow | gray-white |
 
-Time options appear when Time is on. Dates and hours have no leading zeros; month names are English.
+Time options appear when Time is on, and so do the Time and Both choices of Heading on. Dates and hours have no leading zeros; month names are English.
 
 ## Permissions and privacy
 
@@ -74,7 +74,7 @@ npm run typecheck
 Build the plugin package (Windows PowerShell; `buildPlugin.sh` on macOS/Linux):
 
 ```powershell
-Remove-Item -Recurse -Force build   # clean build; stale outputs are reused otherwise
+Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue   # clean build; stale outputs are reused otherwise
 ./buildPlugin.ps1                   # -> build/outputs/Daymark.snplg
 ```
 
