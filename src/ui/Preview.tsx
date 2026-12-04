@@ -5,19 +5,35 @@ import {planBoxes} from '../layout/planBoxes';
 import {FALLBACK_PAGE} from '../sdk/snNoteSdk';
 import type {HeadingStyle, Settings} from '../settings/types';
 
-/** Approximation of the device's heading styles (1 black, 2 gray-white, 3 gray-black, 4 shadow). */
+/**
+ * The device's heading styles (1 black, 2 gray-white, 3 gray-black, 4 shadow),
+ * colours sampled from Manta screenshots (2026-12-04). Shadow is diagonal hatching.
+ */
 export const HEADING_LOOK: Record<HeadingStyle, ViewStyle & {color: string}> = {
   1: {backgroundColor: '#000', color: '#fff'},
-  2: {backgroundColor: '#ccc', color: '#000'},
-  3: {backgroundColor: '#555', color: '#fff'},
-  4: {
-    backgroundColor: '#fff',
-    color: '#000',
-    borderRightWidth: 8,
-    borderBottomWidth: 8,
-    borderColor: '#555',
-  },
+  2: {backgroundColor: '#9d9d9d', color: '#fff'},
+  3: {backgroundColor: '#c9c9c9', color: '#000'},
+  4: {backgroundColor: '#fff', color: '#000', overflow: 'hidden'},
 };
+
+/** Hatch lines: enough to cover the widest preview box at this spacing. */
+const HATCH_COUNT = 60;
+const HATCH_SPACING = 8;
+
+/** The shadow style's '////' hatching, clipped by the box behind the text. */
+function Hatch(): React.JSX.Element {
+  return (
+    <>
+      {Array.from({length: HATCH_COUNT}, (_, i) => (
+        <View
+          key={i}
+          testID="preview-hatch-line"
+          style={[styles.hatchLine, {left: i * HATCH_SPACING - 60}]}
+        />
+      ))}
+    </>
+  );
+}
 
 /**
  * Live preview built from the same formatStamp + planBoxes as the insert, so it can't drift.
@@ -56,6 +72,7 @@ export function Preview({
           };
           return (
             <View key={i} testID={`preview-box-${i}`} style={boxStyle}>
+              {heading && settings.headingStyle === 4 && <Hatch />}
               <Text
                 testID={i === 0 ? 'preview-text' : `preview-text-${i}`}
                 style={textStyle}>
@@ -81,4 +98,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   text: {fontSize: 26},
+  hatchLine: {
+    position: 'absolute',
+    top: -40,
+    width: 1.5,
+    height: 140,
+    backgroundColor: '#000',
+    transform: [{rotate: '45deg'}],
+  },
 });
