@@ -86,6 +86,10 @@ Check the build log for `BUILD SUCCESSFUL`: without `ANDROID_HOME` the native pa
 
 The plugin name must be identical in `package.json`, `app.json` and `PluginConfig.json` (`name` and `pluginKey`); a test enforces it. Bump `versionCode` in `PluginConfig.json` for every release (a test compares it with `release/last-version-code`).
 
+## Contributing
+
+Open an issue before starting on a change. See [CONTRIBUTING.md](CONTRIBUTING.md) for the process and guidelines.
+
 ## License
 
 [MIT](LICENSE) © Tommaso D'Argenio
