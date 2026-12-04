@@ -24,3 +24,16 @@ describe('README screenshots', () => {
     expect(files.sort()).toEqual([...images].sort());
   });
 });
+
+describe('contributing', () => {
+  it('README links to CONTRIBUTING.md, which exists', () => {
+    expect(readme).toMatch(/## Contributing[\s\S]*\]\(CONTRIBUTING\.md\)/);
+    expect(fs.existsSync(path.join(root, 'CONTRIBUTING.md'))).toBe(true);
+  });
+
+  it('has a pull request template that asks for the linked issue', () => {
+    const tpl = path.join(root, '.github/pull_request_template.md');
+    expect(fs.existsSync(tpl)).toBe(true);
+    expect(fs.readFileSync(tpl, 'utf8')).toMatch(/issue/i);
+  });
+});
