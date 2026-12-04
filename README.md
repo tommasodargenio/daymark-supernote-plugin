@@ -9,8 +9,12 @@ One tap on the toolbar button:
 3. leaves it selected, so you can drag it somewhere else straight away.
 
 <p>
-  <img src="docs/screenshots/note.png" alt="A note with the date inserted as a heading" width="320">
-  <img src="docs/screenshots/settings.png" alt="Daymark settings screen" width="320">
+  <img src="docs/screenshots/heading-styles.png" alt="Dates inserted in the four heading styles: black, gray-white, gray-black and shadow" width="320">
+  <img src="docs/screenshots/toc.png" alt="The inserted dates listed under Headings in the table of contents" width="320">
+</p>
+<p>
+  <img src="docs/screenshots/settings.png" alt="Daymark settings with the defaults" width="320">
+  <img src="docs/screenshots/settings-time.png" alt="Daymark settings with the time on, the full month name and the shadow style" width="320">
 </p>
 
 ## Install

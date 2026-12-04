@@ -54,6 +54,39 @@ describe('Preview', () => {
     expect(bg('preview-box-0')).toBe(HEADING_LOOK[1].backgroundColor);
   });
 
+  // Sampled from device screenshots (all_styles.png, 2026-12-04).
+  it.each([
+    [1, '#000', '#fff'],
+    [2, '#9d9d9d', '#fff'],
+    [3, '#c9c9c9', '#000'],
+    [4, '#fff', '#000'],
+  ] as const)('style %p matches the device: background %p, text %p', (style, back, fore) => {
+    render(<Preview settings={s({headingStyle: style})} now={now} />);
+    expect(bg('preview-box-0')).toBe(back);
+    expect(StyleSheet.flatten(screen.getByTestId('preview-text').props.style).color).toBe(fore);
+  });
+
+  it('shadow is diagonal hatching inside the box, with no shadow edge', () => {
+    render(<Preview settings={s({headingStyle: 4})} now={now} />);
+    const box = StyleSheet.flatten(screen.getByTestId('preview-box-0').props.style);
+    expect(box.overflow).toBe('hidden');
+    expect(box.borderRightWidth ?? 0).toBe(0);
+    expect(box.borderBottomWidth ?? 0).toBe(0);
+    const lines = screen.getAllByTestId('preview-hatch-line');
+    expect(lines.length).toBeGreaterThan(5);
+    expect(StyleSheet.flatten(lines[0].props.style).transform).toEqual([{rotate: '45deg'}]);
+  });
+
+  it.each([1, 2, 3] as const)('style %p has no hatching', style => {
+    render(<Preview settings={s({headingStyle: style})} now={now} />);
+    expect(screen.queryByTestId('preview-hatch-line')).toBeNull();
+  });
+
+  it('hatching only on the heading box, not the plain time box', () => {
+    render(<Preview settings={s({showTime: true, heading: 'date', headingStyle: 4})} now={now} />);
+    expect(screen.getByTestId('preview-box-1').findAllByProps({testID: 'preview-hatch-line'})).toHaveLength(0);
+  });
+
   it('heading on the time: the time box is styled, the date is plain', () => {
     render(<Preview settings={s({showTime: true, heading: 'time'})} now={now} />);
     expect(bg('preview-box-1')).toBe(HEADING_LOOK[2].backgroundColor);
